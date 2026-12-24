@@ -224,13 +224,15 @@
     state.recipes = recipes.map((r) => Storage.normalizeRecipe(r));
     state.groceries = groceries;
 
-    if (!state.recipes.length && !Storage.hasSeededSamples()) {
-      const samples = RF.SampleData.getSampleRecipes(I18n.getLang());
-      for (const s of samples) {
-        await Storage.put('recipes', s);
+    // Clean up any previously seeded built-in example recipes
+    const sampleIds = state.recipes
+      .filter((r) => r.id && r.id.startsWith('sample_'))
+      .map((r) => r.id);
+    if (sampleIds.length) {
+      for (const id of sampleIds) {
+        await Storage.remove('recipes', id);
       }
-      Storage.markSeededSamples();
-      state.recipes = samples;
+      state.recipes = state.recipes.filter((r) => !(r.id && r.id.startsWith('sample_')));
     }
 
     updateBadges();
@@ -731,7 +733,6 @@
       source: $('edit-source').value.trim() || 'Custom',
       imageDataUrl: state.editorCoverDataUrl || '',
       favorite: existing ? existing.favorite : false,
-      isSample: false,
       timesCooked: existing ? existing.timesCooked : 0,
       lastCookedAt: existing ? existing.lastCookedAt : null,
       createdAt: existing ? existing.createdAt : Date.now(),
@@ -1181,27 +1182,6 @@
     state.settings = Storage.saveSettings({ uiLanguage: valid });
     I18n.setLang(valid);
 
-    // Translate unedited starter recipes smoothly while preserving favorites & cooked counts
-    const localizedSamples = RF.SampleData.getSampleRecipes(valid);
-    const sampleById = new Map(localizedSamples.map((s) => [s.id, s]));
-    for (let i = 0; i < state.recipes.length; i++) {
-      const cur = state.recipes[i];
-      if (!cur.isSample) continue;
-      const loc = sampleById.get(cur.id);
-      if (!loc) continue;
-      const updated = Storage.normalizeRecipe(Object.assign({}, loc, {
-        favorite: cur.favorite,
-        timesCooked: cur.timesCooked,
-        lastCookedAt: cur.lastCookedAt,
-        imageDataUrl: cur.imageDataUrl || loc.imageDataUrl,
-        createdAt: cur.createdAt,
-        updatedAt: cur.updatedAt,
-        isSample: true
-      }));
-      state.recipes[i] = updated;
-      await Storage.put('recipes', updated);
-    }
-
     const langSel = $('set-ui-lang');
     if (langSel) langSel.value = valid;
     applyTheme(state.settings.theme);
@@ -1437,16 +1417,7 @@
     $('btn-quick-scan').addEventListener('click', () => { switchView('scan'); setScanMode('camera'); });
     $('btn-empty-scan').addEventListener('click', () => { switchView('scan'); setScanMode('camera'); });
     $('btn-quick-add-manual').addEventListener('click', () => { switchView('scan'); setScanMode('manual'); });
-    $('btn-load-samples').addEventListener('click', async () => {
-      const samples = RF.SampleData.getSampleRecipes(I18n.getLang());
-      for (const s of samples) {
-        await Storage.put('recipes', s);
-      }
-      state.recipes = await Storage.getAll('recipes');
-      updateBadges();
-      renderRecipes();
-      showToast(I18n.t('toastSamplesLoaded'), 'success');
-    });
+    $('btn-empty-add').addEventListener('click', () => { switchView('scan'); setScanMode('manual'); });
 
     $('recipe-search-input').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
@@ -1822,7 +1793,6 @@
     $('btn-clear-all-data').addEventListener('click', async () => {
       if (!global.confirm(I18n.t('confirmClearAll'))) return;
       await Storage.clearAll();
-      Storage.markSeededSamples();
       state.recipes = [];
       state.groceries = [];
       state.activeRecipeId = null;

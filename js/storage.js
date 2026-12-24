@@ -7,7 +7,6 @@
   const DB_VERSION = 1;
   const STORES = ['recipes', 'groceries'];
   const SETTINGS_KEY = 'recipeforge_settings';
-  const SEEDED_KEY = 'recipeforge_samples_seeded';
   const FALLBACK_PREFIX = 'recipeforge_store_';
 
   const DEFAULT_SETTINGS = {
@@ -179,20 +178,6 @@
     return merged;
   }
 
-  function hasSeededSamples() {
-    try {
-      return global.localStorage.getItem(SEEDED_KEY) === '1';
-    } catch (_err) {
-      return false;
-    }
-  }
-
-  function markSeededSamples() {
-    try {
-      global.localStorage.setItem(SEEDED_KEY, '1');
-    } catch (_err) {}
-  }
-
   function normalizeRecipe(raw) {
     const now = Date.now();
     const list = (arr) => (Array.isArray(arr) ? arr.map((x) => String(x || '').trim()).filter(Boolean) : []);
@@ -213,7 +198,6 @@
       source: String(raw.source || 'Custom').trim(),
       imageDataUrl: typeof raw.imageDataUrl === 'string' ? raw.imageDataUrl : '',
       favorite: Boolean(raw.favorite),
-      isSample: Boolean(raw.isSample),
       timesCooked: Math.max(0, Number(raw.timesCooked) || 0),
       lastCookedAt: raw.lastCookedAt ? Number(raw.lastCookedAt) : null,
       createdAt: raw.createdAt ? Number(raw.createdAt) : now,
@@ -325,8 +309,6 @@
     clearStore,
     getSettings,
     saveSettings,
-    hasSeededSamples,
-    markSeededSamples,
     normalizeRecipe,
     compressImageDataUrl,
     exportBackup,

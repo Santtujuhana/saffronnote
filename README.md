@@ -20,7 +20,7 @@ When served over HTTPS (e.g. GitHub Pages) or `localhost`:
 
 ## Key Features
 
-- **My Recipes:** Search by title, ingredient, or tag; filter by category or favorites; sort by newest, title, cook time, or most cooked; 8 starter recipes seeded automatically on first visit.
+- **My Recipes:** Search by title, ingredient, or tag; filter by category or favorites; sort by newest, title, cook time, or most cooked.
 - **Scan & Add (Camera / Photos / Paste / Manual):**
   - Live rear-camera viewfinder with framing guides, front/rear switch, and multi-page capture queue.
   - Native phone camera & photo gallery fallback (`accept="image/*" capture="environment" multiple`).

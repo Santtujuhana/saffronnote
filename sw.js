@@ -1,11 +1,10 @@
-const CACHE_NAME = 'saffronnote-v3';
+const CACHE_NAME = 'saffronnote-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './css/styles.css',
   './js/storage.js',
   './js/i18n.js',
-  './js/sample-data.js',
   './js/ocr.js',
   './js/recipe-parser.js',
   './js/ai-scanner.js',
