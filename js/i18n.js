@@ -32,6 +32,10 @@
       updateAvailableTitle: 'New update available',
       updateAvailableText: 'Tap to load the latest version of SaffronNote. Your saved recipes stay safe.',
       updateNowBtn: 'Update Now',
+      checkUpdatesBtn: 'Check for Updates',
+      toastCheckingUpdates: 'Checking for updates...',
+      toastUpToDate: 'SaffronNote is already up to date.',
+      toastUpdateFound: 'Update ready! Tap Update Now at the top.',
 
       welcomeTitle: 'Welcome to SaffronNote — 3 Quick Steps',
       welcomeDismissBtn: 'Got it',
@@ -332,6 +336,10 @@
       updateAvailableTitle: 'Uusi päivitys saatavilla',
       updateAvailableText: 'Päivitä uusimpaan versioon. Tallennetut reseptit säilyvät turvassa.',
       updateNowBtn: 'Päivitä nyt',
+      checkUpdatesBtn: 'Tarkista päivitykset',
+      toastCheckingUpdates: 'Tarkistetaan päivityksiä...',
+      toastUpToDate: 'SaffronNote on jo ajan tasalla.',
+      toastUpdateFound: 'Päivitys valmis! Napauta Päivitä nyt ylhäältä.',
 
       welcomeTitle: 'Tervetuloa SaffronNoteen — 3 helppoa vaihetta',
       welcomeDismissBtn: 'Selvä',
@@ -632,6 +640,10 @@
       updateAvailableTitle: 'Ny uppdatering tillgänglig',
       updateAvailableText: 'Tryck för att ladda senaste versionen. Dina recept är säkra.',
       updateNowBtn: 'Uppdatera nu',
+      checkUpdatesBtn: 'Sök efter uppdateringar',
+      toastCheckingUpdates: 'Söker efter uppdateringar...',
+      toastUpToDate: 'SaffronNote är redan uppdaterad.',
+      toastUpdateFound: 'Uppdatering redo! Tryck Uppdatera nu högst upp.',
 
       welcomeTitle: 'Välkommen till SaffronNote — 3 enkla steg',
       welcomeDismissBtn: 'Uppfattat',

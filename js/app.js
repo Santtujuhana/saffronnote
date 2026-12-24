@@ -66,6 +66,8 @@
     pendingSharedRecipe: null,
     deferredInstallPrompt: null,
     waitingSw: null,
+    swRegistration: null,
+    swRefreshing: false,
     cloudSyncTimer: null,
     lastAutoSyncAt: 0
   };
@@ -1507,27 +1509,41 @@
   }
 
   /* ==================== PWA INSTALL & SW ==================== */
+  function showUpdateBanner(worker) {
+    state.waitingSw = worker || null;
+    const banner = $('update-banner');
+    if (banner) banner.classList.remove('hidden');
+  }
+
   function setupPwa() {
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!state.swRefreshing) {
+          state.swRefreshing = true;
+          global.location.reload();
+        }
+      });
+
       navigator.serviceWorker.register('./sw.js').then((reg) => {
-        if (reg.waiting) {
-          state.waitingSw = reg.waiting;
-          $('update-banner').classList.remove('hidden');
+        state.swRegistration = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg.waiting);
         }
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
           if (!nw) return;
           nw.addEventListener('statechange', () => {
             if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              state.waitingSw = nw;
-              $('update-banner').classList.remove('hidden');
+              showUpdateBanner(nw);
             }
           });
         });
       }).catch(() => {});
 
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        global.location.reload();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.swRegistration) {
+          state.swRegistration.update().catch(() => {});
+        }
       });
     }
 
@@ -1600,9 +1616,44 @@
     });
     $('btn-dismiss-install').addEventListener('click', () => $('install-banner').classList.add('hidden'));
     $('btn-apply-update').addEventListener('click', () => {
-      if (state.waitingSw) state.waitingSw.postMessage({ type: 'SKIP_WAITING' });
+      if (state.waitingSw) {
+        state.waitingSw.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        global.location.reload();
+      }
     });
     $('btn-dismiss-update').addEventListener('click', () => $('update-banner').classList.add('hidden'));
+    if ($('btn-settings-cloud-sync')) {
+      $('btn-settings-cloud-sync').addEventListener('click', () => {
+        closeModal('modal-settings');
+        refreshCloudModal();
+        openModal('modal-cloud-sync');
+      });
+    }
+    if ($('btn-check-updates')) {
+      $('btn-check-updates').addEventListener('click', async () => {
+        if (!state.swRegistration) {
+          showToast(I18n.t('toastUpToDate'), 'success');
+          return;
+        }
+        showToast(I18n.t('toastCheckingUpdates'), '');
+        try {
+          await state.swRegistration.update();
+          if (state.swRegistration.waiting) {
+            showUpdateBanner(state.swRegistration.waiting);
+            closeModal('modal-settings');
+            showToast(I18n.t('toastUpdateFound'), 'success');
+          } else if (state.swRegistration.installing) {
+            closeModal('modal-settings');
+            showToast(I18n.t('toastUpdateFound'), 'success');
+          } else {
+            showToast(I18n.t('toastUpToDate'), 'success');
+          }
+        } catch (_err) {
+          showToast(I18n.t('toastUpToDate'), '');
+        }
+      });
+    }
     $('btn-dismiss-welcome').addEventListener('click', () => {
       try { global.localStorage.setItem('recipeforge_welcome_dismissed', '1'); } catch (_err) {}
       $('welcome-guide-card').classList.add('hidden');

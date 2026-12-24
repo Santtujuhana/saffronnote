@@ -145,14 +145,17 @@
       <!-- PWA Update Banner -->
       <div class="update-banner hidden no-print" id="update-banner">
         <div class="install-banner-content">
+          <div class="update-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
           <div>
-            <div class="install-banner-title" data-i18n="updateAvailableTitle">New update available</div>
+            <div class="update-banner-title" data-i18n="updateAvailableTitle">New update available</div>
             <div class="install-banner-text" data-i18n="updateAvailableText">Tap to load the latest version of SaffronNote. Your saved recipes stay safe.</div>
           </div>
         </div>
         <div class="inline-actions">
           <button type="button" class="btn btn-success btn-sm" id="btn-apply-update" data-i18n="updateNowBtn">Update Now</button>
-          <button type="button" class="icon-btn" id="btn-dismiss-update" aria-label="Dismiss">&times;</button>
+          <button type="button" class="icon-btn" id="btn-dismiss-update" aria-label="Dismiss update banner">&times;</button>
         </div>
       </div>
 
@@ -730,6 +733,8 @@
 
         <h4 data-i18n="backupSection">Backup &amp; Restore</h4>
         <div class="inline-actions wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-cloud-sync" data-i18n="cloudSyncBtn">Cloud Sync</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-check-updates" data-i18n="checkUpdatesBtn">Check for Updates</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-export-backup" data-i18n="exportBackupBtn">Export JSON Backup</button>
           <label class="btn btn-secondary btn-sm" for="import-backup-input" data-i18n="importBackupBtn">Import Backup</label>
           <input type="file" id="import-backup-input" accept="application/json,.json" hidden />

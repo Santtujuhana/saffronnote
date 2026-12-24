@@ -371,10 +371,27 @@ html, body {
   box-shadow: var(--shadow-sm);
   flex-wrap: wrap;
 }
-.install-banner-content { display: flex; align-items: center; gap: 12px; }
+.install-banner-content { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 .install-banner-icon { border-radius: 10px; }
 .install-banner-title { font-weight: 700; font-size: 0.94rem; }
 .install-banner-text { font-size: 0.83rem; color: var(--text-muted); }
+
+.update-banner {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+}
+.update-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--success);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.update-banner-title { font-weight: 700; font-size: 0.94rem; color: var(--success-ink); }
 
 .info-banner {
   background: var(--accent-soft);
