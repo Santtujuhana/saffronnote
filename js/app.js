@@ -39,6 +39,10 @@
     facingMode: 'environment',
     capturedPages: [], // { id, dataUrl, rotation, isCover }
     editorCoverDataUrl: '',
+    editorStepImages: new Map(), // rowId -> [dataUrl, ...]
+    stepCameraStream: null,
+    stepCameraFacing: 'environment',
+    activePhotoRowId: null,
     editingRecipeId: null,
 
     // Discover
@@ -211,8 +215,17 @@
   }
 
   function closeModal(id) {
+    if (id === 'modal-step-camera') stopStepCamera();
     const el = $(id);
     if (el) el.classList.add('hidden');
+  }
+
+  function openPhotoLightbox(src, caption) {
+    const valid = safeImageUrl(src);
+    if (!valid) return;
+    $('lightbox-img').src = valid;
+    $('lightbox-caption').textContent = caption || I18n.t('photoPreviewTitle');
+    openModal('modal-photo-lightbox');
   }
 
   /* ==================== DATA LOADING ==================== */
@@ -645,7 +658,10 @@
     }
 
     renderDynamicIngredients(recipe.ingredients && recipe.ingredients.length ? recipe.ingredients : ['']);
-    renderDynamicSteps(recipe.steps && recipe.steps.length ? recipe.steps : ['']);
+    renderDynamicSteps(
+      recipe.steps && recipe.steps.length ? recipe.steps : [''],
+      Array.isArray(recipe.stepImages) ? recipe.stepImages : []
+    );
 
     const card = $('recipe-editor-card');
     card.classList.remove('hidden');
@@ -679,21 +695,144 @@
     `).join('');
   }
 
-  function renderDynamicSteps(list) {
-    const wrap = $('editor-steps-list');
-    wrap.innerHTML = list.map((item, idx) => `
-      <div class="dyn-row">
-        <span class="dyn-num">${idx + 1}</span>
-        <textarea class="input dyn-step-input" rows="2" placeholder="${escapeHtml(I18n.t('stepPlaceholder'))}">${escapeHtml(item)}</textarea>
-        <button type="button" class="icon-btn" data-dyn-remove aria-label="Remove">&times;</button>
+  function renderStepPhotosStrip(rowEl, rowId) {
+    const strip = rowEl.querySelector('.step-photos-strip');
+    if (!strip) return;
+    const imgs = state.editorStepImages.get(rowId) || [];
+    if (!imgs.length) {
+      strip.innerHTML = '';
+      strip.classList.add('hidden');
+      return;
+    }
+    strip.classList.remove('hidden');
+    strip.innerHTML = imgs.map((url, idx) => `
+      <div class="step-photo-thumb">
+        <img src="${escapeHtml(url)}" alt="Step photo ${idx + 1}" data-step-photo-view="${idx}" />
+        <button type="button" class="step-photo-remove" data-step-photo-remove="${idx}" aria-label="Remove photo">&times;</button>
       </div>
     `).join('');
+  }
+
+  function createStepRowElement(stepNum, text, images) {
+    const rowId = Storage.uid('stp');
+    const cleanImgs = Array.isArray(images) ? images.filter((u) => Boolean(safeImageUrl(u))) : [];
+    state.editorStepImages.set(rowId, cleanImgs);
+
+    const card = document.createElement('div');
+    card.className = 'dyn-row dyn-step-card';
+    card.setAttribute('data-step-row-id', rowId);
+    card.innerHTML = `
+      <div class="dyn-step-top">
+        <span class="dyn-num">${stepNum}</span>
+        <textarea class="input dyn-step-input" rows="2" placeholder="${escapeHtml(I18n.t('stepPlaceholder'))}">${escapeHtml(text || '')}</textarea>
+        <button type="button" class="icon-btn" data-dyn-remove aria-label="Remove">&times;</button>
+      </div>
+      <div class="step-photo-toolbar">
+        <button type="button" class="btn btn-secondary btn-xs" data-step-camera>${escapeHtml(I18n.t('stepCameraBtn'))}</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-step-gallery>${escapeHtml(I18n.t('stepGalleryBtn'))}</button>
+      </div>
+      <div class="step-photos-strip ${cleanImgs.length ? '' : 'hidden'}"></div>
+    `;
+    renderStepPhotosStrip(card, rowId);
+    return card;
+  }
+
+  function renderDynamicSteps(list, stepImages) {
+    state.editorStepImages = new Map();
+    const wrap = $('editor-steps-list');
+    wrap.innerHTML = '';
+    list.forEach((item, idx) => {
+      const imgs = Array.isArray(stepImages) && Array.isArray(stepImages[idx]) ? stepImages[idx] : [];
+      wrap.appendChild(createStepRowElement(idx + 1, item, imgs));
+    });
   }
 
   function renumberSteps() {
     document.querySelectorAll('#editor-steps-list .dyn-num').forEach((el, i) => {
       el.textContent = String(i + 1);
     });
+  }
+
+  async function startStepCamera() {
+    const errEl = $('step-camera-error');
+    const video = $('step-camera-video');
+    const overlay = $('step-camera-overlay');
+    const ph = $('step-camera-placeholder');
+    const flipBtn = $('btn-step-cam-flip');
+    const capBtn = $('btn-step-cam-capture');
+
+    errEl.classList.add('hidden');
+    stopStepCamera();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      errEl.textContent = I18n.t('cameraErrorDenied');
+      errEl.classList.remove('hidden');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: state.stepCameraFacing },
+          width: { ideal: 1280 },
+          height: { ideal: 960 }
+        },
+        audio: false
+      });
+      state.stepCameraStream = stream;
+      video.srcObject = stream;
+      video.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      ph.classList.add('hidden');
+      flipBtn.classList.remove('hidden');
+      capBtn.classList.remove('hidden');
+    } catch (_err) {
+      errEl.textContent = I18n.t('cameraErrorDenied');
+      errEl.classList.remove('hidden');
+    }
+  }
+
+  function stopStepCamera() {
+    if (state.stepCameraStream) {
+      state.stepCameraStream.getTracks().forEach((t) => t.stop());
+      state.stepCameraStream = null;
+    }
+    const video = $('step-camera-video');
+    if (video) {
+      video.srcObject = null;
+      video.classList.add('hidden');
+    }
+    if ($('step-camera-overlay')) $('step-camera-overlay').classList.add('hidden');
+    if ($('step-camera-placeholder')) $('step-camera-placeholder').classList.remove('hidden');
+    if ($('btn-step-cam-flip')) $('btn-step-cam-flip').classList.add('hidden');
+    if ($('btn-step-cam-capture')) $('btn-step-cam-capture').classList.add('hidden');
+  }
+
+  function getStepNumberForRow(rowId) {
+    const cards = Array.from(document.querySelectorAll('#editor-steps-list .dyn-step-card'));
+    const idx = cards.findIndex((c) => c.getAttribute('data-step-row-id') === rowId);
+    return idx >= 0 ? idx + 1 : 1;
+  }
+
+  function addDataUrlToStepRow(rowId, dataUrl) {
+    if (!rowId || !dataUrl) return;
+    const list = state.editorStepImages.get(rowId) || [];
+    list.push(dataUrl);
+    state.editorStepImages.set(rowId, list);
+    const rowEl = document.querySelector(`.dyn-step-card[data-step-row-id="${CSS.escape(rowId)}"]`);
+    if (rowEl) renderStepPhotosStrip(rowEl, rowId);
+    showToast(I18n.t('stepPhotoAddedToast', { n: getStepNumberForRow(rowId) }), 'success');
+  }
+
+  async function handleStepPhotoFiles(fileList) {
+    const rowId = state.activePhotoRowId;
+    if (!rowId) return;
+    const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith('image/'));
+    if (!files.length) return;
+    for (const file of files) {
+      const dataUrl = await Storage.compressImageDataUrl(file, 800, 0.76);
+      addDataUrlToStepRow(rowId, dataUrl);
+    }
+    closeModal('modal-step-camera');
   }
 
   async function saveEditorRecipe(event) {
@@ -708,9 +847,17 @@
     const ingredients = Array.from(document.querySelectorAll('.dyn-ing-input'))
       .map((el) => el.value.trim())
       .filter(Boolean);
-    const steps = Array.from(document.querySelectorAll('.dyn-step-input'))
-      .map((el) => el.value.trim())
-      .filter(Boolean);
+    const stepCards = Array.from(document.querySelectorAll('#editor-steps-list .dyn-step-card'));
+    const steps = [];
+    const stepImages = [];
+    stepCards.forEach((card) => {
+      const text = card.querySelector('.dyn-step-input').value.trim();
+      const rowId = card.getAttribute('data-step-row-id');
+      const imgs = (state.editorStepImages.get(rowId) || []).filter((u) => Boolean(safeImageUrl(u)));
+      if (!text && !imgs.length) return;
+      steps.push(text || I18n.t('stepTimerPrefix', { n: steps.length + 1 }));
+      stepImages.push(imgs);
+    });
     const tags = $('edit-tags').value
       .split(',')
       .map((t) => t.trim())
@@ -728,6 +875,7 @@
       ovenTemp: $('edit-oven').value.trim(),
       ingredients,
       steps,
+      stepImages,
       tags,
       notes: $('edit-notes').value.trim(),
       source: $('edit-source').value.trim() || 'Custom',
@@ -958,11 +1106,18 @@
     stepsList.innerHTML = (r.steps || []).map((step, i) => {
       const done = state.completedSteps.has(i);
       const timers = Parser.extractTimersFromStep(step);
+      const stepImgs = (r.stepImages && Array.isArray(r.stepImages[i])) ? r.stepImages[i].map(safeImageUrl).filter(Boolean) : [];
+      const caption = `${I18n.t('stepTimerPrefix', { n: i + 1 })}: ${step.slice(0, 60)}`;
       return `
         <li class="cook-step-item ${done ? 'done' : ''}" data-step-idx="${i}">
           <button type="button" class="cook-step-num" data-toggle-step="${i}">${done ? '✓' : i + 1}</button>
           <div class="cook-step-body">
             <p class="cook-step-text">${escapeHtml(step)}</p>
+            ${stepImgs.length ? `
+              <div class="cook-step-photos">
+                ${stepImgs.map((u, pi) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(caption)}" data-lightbox-src="${escapeHtml(u)}" data-lightbox-caption="${escapeHtml(I18n.t('stepTimerPrefix', { n: i + 1 }))} (${pi + 1}/${stepImgs.length})" loading="lazy" />`).join('')}
+              </div>
+            ` : ''}
             ${timers.length ? `
               <div class="step-timer-chips no-print">
                 ${timers.map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="${escapeHtml(I18n.t('stepTimerPrefix', { n: i + 1 }))} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`).join('')}
@@ -993,6 +1148,15 @@
       const stepText = r.steps[idx];
       $('focus-step-counter').textContent = I18n.t('stepCounter', { i: idx + 1, n: r.steps.length });
       $('focus-step-text').textContent = stepText;
+      const focusPhotosEl = $('focus-step-photos');
+      const focusImgs = (r.stepImages && Array.isArray(r.stepImages[idx])) ? r.stepImages[idx].map(safeImageUrl).filter(Boolean) : [];
+      if (focusImgs.length) {
+        focusPhotosEl.classList.remove('hidden');
+        focusPhotosEl.innerHTML = focusImgs.map((u, pi) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(I18n.t('stepTimerPrefix', { n: idx + 1 }))}" data-lightbox-src="${escapeHtml(u)}" data-lightbox-caption="${escapeHtml(I18n.t('stepTimerPrefix', { n: idx + 1 }))} (${pi + 1}/${focusImgs.length})" />`).join('');
+      } else {
+        focusPhotosEl.classList.add('hidden');
+        focusPhotosEl.innerHTML = '';
+      }
       const timers = Parser.extractTimersFromStep(stepText);
       $('focus-step-timers').innerHTML = timers
         .map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="${escapeHtml(I18n.t('stepTimerPrefix', { n: idx + 1 }))} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`)
@@ -1370,7 +1534,15 @@
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
     });
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
-      bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.add('hidden'); });
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg && bg.id) closeModal(bg.id);
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach((bg) => {
+        if (bg.id) closeModal(bg.id);
+      });
     });
 
     // PWA & banners
@@ -1524,18 +1696,92 @@
     $('btn-add-step').addEventListener('click', () => {
       const wrap = $('editor-steps-list');
       const idx = wrap.children.length + 1;
-      const row = document.createElement('div');
-      row.className = 'dyn-row';
-      row.innerHTML = `<span class="dyn-num">${idx}</span><textarea class="input dyn-step-input" rows="2" placeholder="${escapeHtml(I18n.t('stepPlaceholder'))}"></textarea><button type="button" class="icon-btn" data-dyn-remove>&times;</button>`;
+      const row = createStepRowElement(idx, '', []);
       wrap.appendChild(row);
       row.querySelector('textarea').focus();
     });
     $('recipe-editor-form').addEventListener('click', (e) => {
+      const camBtn = e.target.closest('[data-step-camera]');
+      if (camBtn) {
+        const card = camBtn.closest('.dyn-step-card');
+        if (!card) return;
+        state.activePhotoRowId = card.getAttribute('data-step-row-id');
+        openModal('modal-step-camera');
+        startStepCamera();
+        return;
+      }
+      const galBtn = e.target.closest('[data-step-gallery]');
+      if (galBtn) {
+        const card = galBtn.closest('.dyn-step-card');
+        if (!card) return;
+        state.activePhotoRowId = card.getAttribute('data-step-row-id');
+        $('step-photo-file-input').click();
+        return;
+      }
+      const rmPhoto = e.target.closest('[data-step-photo-remove]');
+      if (rmPhoto) {
+        const card = rmPhoto.closest('.dyn-step-card');
+        if (!card) return;
+        const rowId = card.getAttribute('data-step-row-id');
+        const idx = parseInt(rmPhoto.getAttribute('data-step-photo-remove'), 10);
+        const imgs = state.editorStepImages.get(rowId) || [];
+        imgs.splice(idx, 1);
+        state.editorStepImages.set(rowId, imgs);
+        renderStepPhotosStrip(card, rowId);
+        return;
+      }
+      const viewPhoto = e.target.closest('[data-step-photo-view]');
+      if (viewPhoto) {
+        const card = viewPhoto.closest('.dyn-step-card');
+        if (!card) return;
+        const rowId = card.getAttribute('data-step-row-id');
+        openPhotoLightbox(viewPhoto.getAttribute('src'), `${I18n.t('stepTimerPrefix', { n: getStepNumberForRow(rowId) })}`);
+        return;
+      }
       const rm = e.target.closest('[data-dyn-remove]');
       if (!rm) return;
       const row = rm.closest('.dyn-row');
-      if (row) row.remove();
+      if (row) {
+        const rowId = row.getAttribute('data-step-row-id');
+        if (rowId) state.editorStepImages.delete(rowId);
+        row.remove();
+      }
       renumberSteps();
+    });
+    $('step-photo-file-input').addEventListener('change', async (e) => {
+      await handleStepPhotoFiles(e.target.files);
+      e.target.value = '';
+    });
+    $('step-cam-file-fallback').addEventListener('change', async (e) => {
+      await handleStepPhotoFiles(e.target.files);
+      e.target.value = '';
+    });
+    $('btn-step-cam-flip').addEventListener('click', () => {
+      state.stepCameraFacing = state.stepCameraFacing === 'environment' ? 'user' : 'environment';
+      startStepCamera();
+    });
+    $('btn-step-cam-capture').addEventListener('click', async () => {
+      const video = $('step-camera-video');
+      if (!video || !state.stepCameraStream || !video.videoWidth || !state.activePhotoRowId) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = await Storage.compressImageDataUrl(canvas, 800, 0.76);
+      addDataUrlToStepRow(state.activePhotoRowId, dataUrl);
+      closeModal('modal-step-camera');
+    });
+    $('cook-steps-list').addEventListener('click', (e) => {
+      const img = e.target.closest('[data-lightbox-src]');
+      if (img) {
+        openPhotoLightbox(img.getAttribute('data-lightbox-src'), img.getAttribute('data-lightbox-caption'));
+      }
+    });
+    $('focus-step-photos').addEventListener('click', (e) => {
+      const img = e.target.closest('[data-lightbox-src]');
+      if (img) {
+        openPhotoLightbox(img.getAttribute('data-lightbox-src'), img.getAttribute('data-lightbox-caption'));
+      }
     });
     $('recipe-editor-form').addEventListener('submit', saveEditorRecipe);
 

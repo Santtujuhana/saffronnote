@@ -544,6 +544,7 @@
               <button type="button" class="btn btn-ghost btn-xs" id="btn-exit-focus" data-i18n="exitFocusBtn">Exit Focus</button>
             </div>
             <div class="focus-step-text" id="focus-step-text"></div>
+            <div class="cook-step-photos focus-step-photos hidden" id="focus-step-photos"></div>
             <div class="step-timer-chips" id="focus-step-timers"></div>
             <div class="focus-step-nav">
               <button type="button" class="btn btn-secondary" id="btn-focus-prev" data-i18n="prevStepBtn">← Previous Step</button>
@@ -813,6 +814,57 @@
         <div class="spacer"></div>
         <button type="button" class="btn btn-ghost" data-close-modal="modal-cloud-sync" data-i18n="closeBtn">Close</button>
         <button type="button" class="btn btn-primary" id="btn-cloud-sync-now" data-i18n="cloudSyncNowBtn">Sync Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden shared file input for step intermediate photos -->
+  <input type="file" id="step-photo-file-input" accept="image/*" multiple hidden />
+
+  <!-- MODAL: STEP CAMERA (INTERMEDIATE STAGE PHOTO) -->
+  <div class="modal-backdrop hidden" id="modal-step-camera" role="dialog" aria-modal="true" aria-labelledby="step-camera-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="step-camera-modal-title" data-i18n="stepCameraModalTitle">Stage Photo</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-step-camera" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="step-cam-stage">
+          <video id="step-camera-video" autoplay playsinline muted class="hidden"></video>
+          <div class="camera-frame-overlay hidden" id="step-camera-overlay">
+            <div class="frame-corner tl"></div>
+            <div class="frame-corner tr"></div>
+            <div class="frame-corner bl"></div>
+            <div class="frame-corner br"></div>
+          </div>
+          <div class="camera-placeholder" id="step-camera-placeholder">
+            <div class="camera-placeholder-icon">📸</div>
+            <p data-i18n="stepCameraHint">Take a photo of this cooking stage or choose one from your device.</p>
+          </div>
+          <div class="camera-error-bar hidden" id="step-camera-error"></div>
+        </div>
+        <div class="camera-controls" style="justify-content:center;">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-step-cam-flip" data-i18n="switchCameraBtn">Flip Camera</button>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="btn-step-cam-capture" data-i18n="capturePhotoBtn">Capture Photo</button>
+          <label class="btn btn-secondary btn-sm" for="step-cam-file-fallback" data-i18n="pickFromDeviceBtn">Choose from Device</label>
+          <input type="file" id="step-cam-file-fallback" accept="image/*" capture="environment" multiple hidden />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-step-camera" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHOTO LIGHTBOX -->
+  <div class="modal-backdrop hidden" id="modal-photo-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="lightbox-caption" data-i18n="photoPreviewTitle">Stage Photo</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-photo-lightbox" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="lightbox-img" class="lightbox-img" alt="Stage photo" />
       </div>
     </div>
   </div>

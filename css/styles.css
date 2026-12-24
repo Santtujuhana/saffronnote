@@ -978,10 +978,83 @@ html, body {
   .toast-container { bottom: 84px; right: 14px; left: 14px; }
 }
 
+/* ---------- Intermediate Step Photos ---------- */
+.dyn-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.dyn-step-top { display: flex; gap: 8px; align-items: flex-start; }
+.dyn-step-top .input { flex: 1; background: var(--surface); }
+.step-photo-toolbar { display: flex; align-items: center; gap: 8px; padding-left: 36px; flex-wrap: wrap; }
+.step-photos-strip { display: flex; gap: 8px; flex-wrap: wrap; padding-left: 36px; }
+.step-photo-thumb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #000;
+}
+.step-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.step-photo-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(20, 17, 15, 0.78);
+  color: #fff;
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-photo-remove:hover { background: var(--danger); }
+
+.cook-step-photos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.cook-step-photos img {
+  width: 120px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.cook-step-photos img:hover { transform: scale(1.03); box-shadow: var(--shadow-md); }
+.focus-step-photos { margin: 0 0 14px; }
+.focus-step-photos img { width: auto; height: auto; max-width: 100%; max-height: 220px; object-fit: cover; }
+
+.step-cam-stage {
+  position: relative;
+  background: #14110F;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-height: 240px;
+  max-height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.step-cam-stage video { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+.lightbox-img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 10px; }
+
 /* ---------- Print Recipe Card ---------- */
 @media print {
   .sidebar, .mobile-header, .mobile-nav, .no-print, .toast-container, .modal-backdrop { display: none !important; }
   body, .main-content { background: #fff !important; color: #000 !important; padding: 0 !important; max-width: none !important; }
   .card { box-shadow: none !important; border-color: #CBD5E1 !important; break-inside: avoid; }
   .cook-columns { grid-template-columns: 240px 1fr !important; }
+  .cook-step-photos img { max-height: 90px !important; width: auto !important; }
 }

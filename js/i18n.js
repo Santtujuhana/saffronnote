@@ -293,7 +293,15 @@
       ocrLangAll: 'FI + EN + SV',
       sharePlainIngredients: 'INGREDIENTS',
       sharePlainSteps: 'INSTRUCTIONS',
-      sharePlainNotes: 'NOTES'
+      sharePlainNotes: 'NOTES',
+      stepCameraBtn: '📷 Camera',
+      stepGalleryBtn: '🖼 Photo',
+      stepCameraModalTitle: 'Stage Photo',
+      stepCameraHint: 'Take a photo of this cooking stage or choose one from your device.',
+      capturePhotoBtn: 'Capture Photo',
+      pickFromDeviceBtn: 'Choose from Device',
+      stepPhotoAddedToast: 'Photo added to step {n}.',
+      photoPreviewTitle: 'Stage Photo'
     },
 
     fi: {
@@ -585,7 +593,15 @@
       ocrLangAll: 'FI + EN + SV',
       sharePlainIngredients: 'AINEKSET',
       sharePlainSteps: 'VALMISTUSOHJEET',
-      sharePlainNotes: 'MUISTIINPANOT'
+      sharePlainNotes: 'MUISTIINPANOT',
+      stepCameraBtn: '📷 Kamera',
+      stepGalleryBtn: '🖼 Kuva',
+      stepCameraModalTitle: 'Työvaiheen kuva',
+      stepCameraHint: 'Ota kuva tästä työvaiheesta tai valitse kuva laitteeltasi.',
+      capturePhotoBtn: 'Ota kuva',
+      pickFromDeviceBtn: 'Valitse laitteelta',
+      stepPhotoAddedToast: 'Kuva lisätty vaiheeseen {n}.',
+      photoPreviewTitle: 'Työvaiheen kuva'
     },
 
     sv: {
@@ -877,7 +893,15 @@
       ocrLangAll: 'FI + EN + SV',
       sharePlainIngredients: 'INGREDIENSER',
       sharePlainSteps: 'INSTRUKTIONER',
-      sharePlainNotes: 'ANTECKNINGAR'
+      sharePlainNotes: 'ANTECKNINGAR',
+      stepCameraBtn: '📷 Kamera',
+      stepGalleryBtn: '🖼 Bild',
+      stepCameraModalTitle: 'Stegbild',
+      stepCameraHint: 'Ta ett foto av detta steg eller välj en bild från enheten.',
+      capturePhotoBtn: 'Ta bild',
+      pickFromDeviceBtn: 'Välj från enhet',
+      stepPhotoAddedToast: 'Bild tillagd i steg {n}.',
+      photoPreviewTitle: 'Stegbild'
     }
   };
 

@@ -178,9 +178,27 @@
     return merged;
   }
 
+  function normalizeStepImages(rawStepImages, stepCount) {
+    const out = [];
+    const src = Array.isArray(rawStepImages) ? rawStepImages : [];
+    const isValidImg = (u) => typeof u === 'string' && (u.startsWith('data:image/') || u.startsWith('https://') || u.startsWith('http://'));
+    for (let i = 0; i < stepCount; i++) {
+      const entry = src[i];
+      if (Array.isArray(entry)) {
+        out.push(entry.filter(isValidImg));
+      } else if (isValidImg(entry)) {
+        out.push([entry]);
+      } else {
+        out.push([]);
+      }
+    }
+    return out;
+  }
+
   function normalizeRecipe(raw) {
     const now = Date.now();
     const list = (arr) => (Array.isArray(arr) ? arr.map((x) => String(x || '').trim()).filter(Boolean) : []);
+    const steps = list(raw.steps);
     return {
       id: raw.id || uid('rec'),
       title: String(raw.title || 'Untitled Recipe').trim(),
@@ -192,7 +210,8 @@
       servings: Math.max(1, Math.min(100, Number(raw.servings) || 4)),
       ovenTemp: String(raw.ovenTemp || '').trim(),
       ingredients: list(raw.ingredients),
-      steps: list(raw.steps),
+      steps,
+      stepImages: normalizeStepImages(raw.stepImages, steps.length),
       tags: list(raw.tags),
       notes: String(raw.notes || '').trim(),
       source: String(raw.source || 'Custom').trim(),
