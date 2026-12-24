@@ -305,7 +305,10 @@
       capturePhotoBtn: 'Capture Photo',
       pickFromDeviceBtn: 'Choose from Device',
       stepPhotoAddedToast: 'Photo added to step {n}.',
-      photoPreviewTitle: 'Stage Photo'
+      photoPreviewTitle: 'Stage Photo',
+      webShortcutsLabel: 'Safe Web Search Shortcuts:',
+      webShortcutsHint: 'Found a recipe? Copy its text or snap a screenshot and save it in Scan & Add.',
+      recipeSearchWord: 'recipe'
     },
 
     fi: {
@@ -609,7 +612,10 @@
       capturePhotoBtn: 'Ota kuva',
       pickFromDeviceBtn: 'Valitse laitteelta',
       stepPhotoAddedToast: 'Kuva lisätty vaiheeseen {n}.',
-      photoPreviewTitle: 'Työvaiheen kuva'
+      photoPreviewTitle: 'Työvaiheen kuva',
+      webShortcutsLabel: 'Turvallinen verkkohaku:',
+      webShortcutsHint: 'Löysitkö hyvän reseptin? Kopioi teksti tai ota kuvakaappaus ja tallenna se Skannaa & Lisää -välilehdellä.',
+      recipeSearchWord: 'resepti'
     },
 
     sv: {
@@ -913,7 +919,10 @@
       capturePhotoBtn: 'Ta bild',
       pickFromDeviceBtn: 'Välj från enhet',
       stepPhotoAddedToast: 'Bild tillagd i steg {n}.',
-      photoPreviewTitle: 'Stegbild'
+      photoPreviewTitle: 'Stegbild',
+      webShortcutsLabel: 'Säker webbsökning:',
+      webShortcutsHint: 'Hittat ett recept? Kopiera texten eller ta en skärmdump och spara i Skanna & Lägg till.',
+      recipeSearchWord: 'recept'
     }
   };
 

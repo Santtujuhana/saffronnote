@@ -1405,6 +1405,7 @@
     renderCategoryChips();
     renderRecipes();
     if (state.discoverMeals.length) renderDiscoverGrid(state.discoverMeals);
+    updateDiscoverShortcuts();
     if (state.view === 'cook') renderCookView();
     renderGroceries();
   }
@@ -1882,8 +1883,10 @@
     $('recipe-editor-form').addEventListener('submit', saveEditorRecipe);
 
     // View 3: Discover
+    $('discover-search-input').addEventListener('input', updateDiscoverShortcuts);
     $('discover-search-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      updateDiscoverShortcuts();
       const q = $('discover-search-input').value.trim();
       if (q) runDiscoverSearch(q);
     });
@@ -2228,6 +2231,30 @@
     });
   }
 
+  function updateDiscoverShortcuts() {
+    const input = $('discover-search-input');
+    const q = input ? input.value.trim() : '';
+    const w = I18n.t('recipeSearchWord');
+    const fullQ = q ? `${q} ${w}` : w;
+
+    const ddg = $('link-ddg');
+    if (ddg) ddg.href = `https://duckduckgo.com/?q=${encodeURIComponent(fullQ)}&kp=1`;
+    const google = $('link-google');
+    if (google) google.href = `https://www.google.com/search?q=${encodeURIComponent(fullQ)}&safe=active`;
+
+    const setSiteLink = (id, siteFilter, fallbackUrl) => {
+      const el = $(id);
+      if (!el) return;
+      el.href = q
+        ? `https://duckduckgo.com/?q=${encodeURIComponent(`site:${siteFilter} ${q}`)}&kp=1`
+        : fallbackUrl;
+    };
+    setSiteLink('link-valio', 'valio.fi/reseptit', 'https://www.valio.fi/reseptit/');
+    setSiteLink('link-kruoka', 'k-ruoka.fi/reseptit', 'https://www.k-ruoka.fi/reseptit');
+    setSiteLink('link-kotikokki', 'kotikokki.net/reseptit', 'https://www.kotikokki.net/reseptit/');
+    setSiteLink('link-martat', 'martat.fi/reseptit', 'https://www.martat.fi/ruoka/reseptit/');
+  }
+
   /* ==================== INIT ==================== */
   async function init() {
     I18n.setLang(state.settings.uiLanguage || 'en');
@@ -2235,6 +2262,7 @@
     $('scan-ocr-lang').value = state.settings.ocrLanguage || 'eng+fin';
     updateEngineUi();
     updateCloudSyncUi();
+    updateDiscoverShortcuts();
     bindEvents();
     setupPwa();
     await loadData();

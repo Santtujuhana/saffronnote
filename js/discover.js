@@ -27,11 +27,56 @@
     return res.json();
   }
 
+  const FI_TO_EN = {
+    lohikeitto: 'salmon',
+    lohi: 'salmon',
+    kana: 'chicken',
+    broileri: 'chicken',
+    keitto: 'soup',
+    kala: 'fish',
+    peruna: 'potato',
+    naudanliha: 'beef',
+    nauta: 'beef',
+    possu: 'pork',
+    porsas: 'pork',
+    kakku: 'cake',
+    piirakka: 'pie',
+    salaatti: 'salad',
+    leipä: 'bread',
+    porkkana: 'carrot',
+    tomaatti: 'tomato',
+    sieni: 'mushroom',
+    katkarapu: 'prawn',
+    riisi: 'rice',
+    linssi: 'lentil',
+    pinaatti: 'spinach',
+    suklaa: 'chocolate',
+    omena: 'apple',
+    marja: 'berry',
+    pannukakku: 'pancake'
+  };
+
   async function searchByName(query) {
     const q = String(query || '').trim();
     if (!q) return [];
     const data = await fetchJson(`search.php?s=${encodeURIComponent(q)}`);
-    return Array.isArray(data.meals) ? data.meals : [];
+    if (Array.isArray(data.meals) && data.meals.length) return data.meals;
+
+    const lower = q.toLowerCase();
+    let mapped = FI_TO_EN[lower] || '';
+    if (!mapped) {
+      for (const [fi, en] of Object.entries(FI_TO_EN)) {
+        if (lower.includes(fi)) {
+          mapped = en;
+          break;
+        }
+      }
+    }
+    if (mapped && mapped !== lower) {
+      const retry = await fetchJson(`search.php?s=${encodeURIComponent(mapped)}`);
+      return Array.isArray(retry.meals) ? retry.meals : [];
+    }
+    return [];
   }
 
   async function filterByCategory(category) {
