@@ -151,13 +151,23 @@
     });
   }
 
+  function detectBrowserLanguage() {
+    const navLang = (global.navigator && (global.navigator.language || (global.navigator.languages && global.navigator.languages[0]))) || 'en';
+    const lower = String(navLang).toLowerCase();
+    if (lower.startsWith('fi')) return 'fi';
+    if (lower.startsWith('sv')) return 'sv';
+    return 'en';
+  }
+
   function getSettings() {
     try {
       const raw = global.localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return Object.assign({}, DEFAULT_SETTINGS);
+      if (!raw) {
+        return Object.assign({}, DEFAULT_SETTINGS, { uiLanguage: detectBrowserLanguage() });
+      }
       return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
     } catch (_err) {
-      return Object.assign({}, DEFAULT_SETTINGS);
+      return Object.assign({}, DEFAULT_SETTINGS, { uiLanguage: detectBrowserLanguage() });
     }
   }
 
@@ -203,6 +213,7 @@
       source: String(raw.source || 'Custom').trim(),
       imageDataUrl: typeof raw.imageDataUrl === 'string' ? raw.imageDataUrl : '',
       favorite: Boolean(raw.favorite),
+      isSample: Boolean(raw.isSample),
       timesCooked: Math.max(0, Number(raw.timesCooked) || 0),
       lastCookedAt: raw.lastCookedAt ? Number(raw.lastCookedAt) : null,
       createdAt: raw.createdAt ? Number(raw.createdAt) : now,

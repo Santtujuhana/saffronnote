@@ -125,15 +125,16 @@
     if (recipe.cookTimeMin) meta.push(`Cook: ${recipe.cookTimeMin} min`);
     if (recipe.ovenTemp) meta.push(`Oven: ${recipe.ovenTemp}`);
     if (meta.length) lines.push(meta.join(' • '));
+    const tr = (k, fallback) => (RecipeForge.I18n && typeof RecipeForge.I18n.t === 'function' ? RecipeForge.I18n.t(k) : fallback);
     lines.push('');
-    lines.push('INGREDIENTS');
+    lines.push(tr('sharePlainIngredients', 'INGREDIENTS'));
     (recipe.ingredients || []).forEach((ing) => lines.push(`- ${ing}`));
     lines.push('');
-    lines.push('INSTRUCTIONS');
+    lines.push(tr('sharePlainSteps', 'INSTRUCTIONS'));
     (recipe.steps || []).forEach((step, idx) => lines.push(`${idx + 1}. ${step}`));
     if (recipe.notes) {
       lines.push('');
-      lines.push(`NOTES: ${recipe.notes}`);
+      lines.push(`${tr('sharePlainNotes', 'NOTES')}: ${recipe.notes}`);
     }
     return lines.join('\n');
   }

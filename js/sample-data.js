@@ -3,7 +3,7 @@
 
   const RecipeForge = (global.RecipeForge = global.RecipeForge || {});
 
-  const SAMPLE_RECIPES = [
+  const SAMPLE_RECIPES_EN = [
     {
       id: 'sample_salmon_soup',
       title: 'Creamy Finnish Salmon Soup (Lohikeitto)',
@@ -298,15 +298,312 @@
     }
   ];
 
-  function getSampleRecipes() {
+  const SAMPLE_RECIPES_FI = [
+    {
+      id: 'sample_salmon_soup',
+      title: 'Kermainen lohikeitto',
+      description: 'Samettinen pohjoismainen lohikeitto perunoilla, purjolla, kermalla ja runsaalla tuoreella tillillä.',
+      category: 'soup',
+      difficulty: 'easy',
+      prepTimeMin: 15,
+      cookTimeMin: 25,
+      servings: 4,
+      ovenTemp: '',
+      ingredients: [
+        '500 g tuoretta lohifileetä nahattomana ja kuutioituna',
+        '600 g perunoita kuorittuna ja kuutioituna',
+        '1 purjo ohuina viipaleina ja huuhdeltuna',
+        '1 rkl voita',
+        '1 l kala- tai kasvislientä',
+        '8 maustepippuria',
+        '2 laakerinlehteä',
+        '2 dl kuohukermaa',
+        '1 iso nippu tuoretta tilliä hienonnettuna',
+        '1 tl suolaa',
+        '1/2 tl valkopippuria'
+      ],
+      steps: [
+        'Sulata voi isossa kattilassa keskilämmöllä. Kuullota viipaloitua purjoa 4 min kunnes se pehmenee ruskistumatta.',
+        'Lisää perunakuutiot, liemi, maustepippurit ja laakerinlehdet. Kiehauta ja hauduta kannen alla 12 min kunnes perunat ovat lähes kypsiä.',
+        'Laske lämpöä ja lisää lohikuutiot. Kypsennä 5 min kunnes kala on kypsää ja hajoaa helposti.',
+        'Kaada joukkoon kuohukerma ja kuumenna 2 min ilman voimakasta kiehumista.',
+        'Nosta kattila liedeltä, sekoita joukkoon hienonnettu tilli, suola ja valkopippuri. Tarjoa kuumana ruisleivän ja voin kanssa.'
+      ],
+      tags: ['kotiruoka', 'kala', 'keitto', 'gluteeniton'],
+      notes: 'Maistuu vielä paremmalta seuraavana päivänä, kun tilli ja maustepippuri ovat saaneet tekeytyä. Tippa sitruunamehua raikastaa liemen.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: true,
+      timesCooked: 3
+    },
+    {
+      id: 'sample_korvapuusti',
+      title: 'Korvapuustit',
+      description: 'Pehmeät ja tuoksuvat pullat vastajauhetulla kardemummalla, kanelilla ja raesokerilla.',
+      category: 'baking',
+      difficulty: 'medium',
+      prepTimeMin: 35,
+      cookTimeMin: 14,
+      servings: 16,
+      ovenTemp: '200 °C',
+      ingredients: [
+        '2,5 dl kädenlämpöistä maitoa',
+        '25 g tuorehiivaa (tai 7 g kuivahiivaa)',
+        '1 dl sokeria',
+        '1 rkl vastajauhettua kardemummaa',
+        '1 tl suolaa',
+        '1 kananmuna',
+        '7 dl vehnäjauhoja',
+        '100 g pehmeää voita',
+        '75 g sulatettua voita (täytteeseen)',
+        '1 dl fariinisokeria',
+        '2 rkl jauhettua kanelia',
+        '1 kananmuna (voiteluun)',
+        '3 rkl raesokeria'
+      ],
+      steps: [
+        'Liuota hiiva lämpimään maitoon. Vispilöi joukkoon sokeri, kardemumma, suola ja kananmuna.',
+        'Lisää suurin osa jauhoista vähitellen ja vaivaa 8 min tasaiseksi. Vaivaa pehmeä voi joukkoon, kunnes taikina irtoaa kulhon reunoista.',
+        'Peitä liinalla ja anna kohota lämpimässä paikassa 45 min kaksinkertaiseksi.',
+        'Kauli taikina suureksi suorakaiteeksi (n. 30 × 50 cm). Sivele sulatetulla voilla ja ripottele päälle fariinisokeria ja kanelia.',
+        'Kääri tiukalle rullalle pitkältä sivulta ja leikkaa vinosti paloiksi. Paina kunkin palan kapeampi yläreuna alas peukalolla korvapuustin muotoon.',
+        'Nosta leivinpaperoiduille pelleille ja kohota 30 min. Kuumenna uuni 200 °C:seen.',
+        'Voitele kevyesti vatkatulla munalla ja ripottele raesokeria päälle. Paista 12 min kauniin kullanruskeiksi.'
+      ],
+      tags: ['leivonta', 'makea', 'pulla', 'perinne'],
+      notes: 'Vastajauhettu kardemumma antaa aidon leipomotuoksun valmista jauhetta paremmin.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: true,
+      timesCooked: 2
+    },
+    {
+      id: 'sample_garlic_pasta',
+      title: 'Valkosipuli-parmesaanipasta',
+      description: 'Nopea 20 minuutin arkipasta kiiltävässä valkosipuli-yrttivoissa ja parmesaanissa.',
+      category: 'pasta',
+      difficulty: 'easy',
+      prepTimeMin: 5,
+      cookTimeMin: 15,
+      servings: 4,
+      ovenTemp: '',
+      ingredients: [
+        '400 g spagettia tai tagliatellea',
+        '4 rkl voita',
+        '4 valkosipulinkynttä hienonnettuna',
+        '1/4 tl chilihiutaleita',
+        '100 g parmesaania hienoksi raastettuna',
+        '1/2 tl suolaa',
+        '1/2 tl mustapippuria myllystä',
+        '1 dl hienonnettua tuoretta persiljaa',
+        '2 rkl sitruunamehua'
+      ],
+      steps: [
+        'Kiehauta iso kattilallinen suolattua vettä. Keitä pasta 9 min al dente -kypsäksi ja ota talteen 2 dl keitinvettä ennen valuttamista.',
+        'Sulata voi leveässä pannussa miedolla lämmöllä ja kuullota valkosipulia sekä chilihiutaleita 2 min tuoksuviksi.',
+        'Lisää valutettu pasta ja puolet keitinvedestä pannulle. Sekoita reippaasti 2 min.',
+        'Nosta pannu liedeltä ja sekoita joukkoon parmesaani koko ajan käännellen, kunnes kastike on silkkistä. Lisää keitinvettä tarpeen mukaan.',
+        'Viimeistele sitruunamehulla, tuoreella persiljalla ja vastarouhitulla mustapippurilla.'
+      ],
+      tags: ['arki', 'nopea', 'kasvis'],
+      notes: 'Lisää joukkoon paistettuja katkarapuja, paahdettuja kirsikkatomaatteja tai pinaattia ruokaisammaksi ateriaksi.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: false,
+      timesCooked: 1
+    },
+    {
+      id: 'sample_lemon_chicken',
+      title: 'Rapea sitruuna-yrttipeltikana',
+      description: 'Mehukkaita kanan koipireisiä, karamellisoituneita perunoita, valkosipulia, rosmariinia ja sitruunaa samalla pellillä.',
+      category: 'main',
+      difficulty: 'easy',
+      prepTimeMin: 12,
+      cookTimeMin: 38,
+      servings: 4,
+      ovenTemp: '210 °C',
+      ingredients: [
+        '800 g kanan koipireisiä tai luullisia reisipaloja',
+        '700 g pikkuperunoita puolitettuna',
+        '1 iso punasipuli lohkottuna',
+        '1 sitruuna ohuina viipaleina',
+        '3 rkl oliiviöljyä',
+        '4 valkosipulinkynttä murskattuna',
+        '1 rkl tuoretta rosmariinia tai timjamia',
+        '1 tl paprikajauhetta',
+        '1 1/2 tl suolaa',
+        '1/2 tl mustapippuria'
+      ],
+      steps: [
+        'Kuumenna uuni 210 °C:seen. Sekoita puolitettu peruna, punasipuli, valkosipuli ja sitruunaviipaleet pellillä puolen oliiviöljyn, suolan ja yrttien kanssa.',
+        'Kuivaa kanapalat talouspaperilla rapean nahan saamiseksi. Hiero pintaan loppu öljy, paprika, suola ja mustapippuri.',
+        'Asettele kanapalat nahkapuoli ylöspäin perunoiden joukkoon.',
+        'Paista 35 min kunnes nahka on syvän kullanruskea ja sisälämpö 75 °C.',
+        'Anna vetäytyä 5 min ennen tarjoilua ja lusikoi valkosipulista paistolientä päälle.'
+      ],
+      tags: ['peltiruoka', 'kana', 'gluteeniton'],
+      notes: 'Extrarapean nahan saat grillivastuksen alla viimeisen 2 minuutin ajan tarkasti vahtien.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: false,
+      timesCooked: 0
+    },
+    {
+      id: 'sample_oat_pancakes',
+      title: 'Kuohkeat banaanikaurapannukakut',
+      description: 'Terveelliset tehosekoitinpannukakut kypsillä banaaneilla — valmiit alle 15 minuutissa.',
+      category: 'breakfast',
+      difficulty: 'easy',
+      prepTimeMin: 5,
+      cookTimeMin: 10,
+      servings: 2,
+      ovenTemp: '',
+      ingredients: [
+        '2 kypsää banaania',
+        '2 kananmunaa',
+        '1 1/2 dl kaurahiutaleita',
+        '1/2 dl maitoa',
+        '1 tl leivinjauhetta',
+        '1/2 tl kanelia',
+        '1 ripaus suolaa',
+        '1 rkl voita tai kookosöljyä paistamiseen'
+      ],
+      steps: [
+        'Mittaa banaanit, munat, kaurahiutaleet, maito, leivinjauhe, kaneli ja suola tehosekoittimeen. Sekoita 30 s tasaiseksi ja paksuksi taikinaksi.',
+        'Anna taikinan turvota 3 min jotta kaurat imevät nestettä.',
+        'Kuumenna tarttumaton pannu keskilämmöllä ja sipaise pintaan voita. Kaada pieniä noin 1/2 dl kokoisia lettuja.',
+        'Paista 2 min kunnes pintaan nousee kuplia ja reunat hyytyvät. Käännä varovasti ja paista vielä 1 min.',
+        'Tarjoa lämpiminä marjojen, turkkilaisen jogurtin ja hunajan tai vaahterasiirapin kanssa.'
+      ],
+      tags: ['terveellinen', 'nopea', 'aamiainen', 'kasvis'],
+      notes: 'Ripottele halutessasi mustikoita tai suklaahippuja heti taikinan kaatamisen jälkeen.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: false,
+      timesCooked: 4
+    },
+    {
+      id: 'sample_tomato_soup',
+      title: 'Paahdettu tomaatti-basilikakeitto',
+      description: 'Täyteläinen uunissa paahdettu tomaattikeitto makean valkosipulin ja tuoreen basilikan kanssa.',
+      category: 'soup',
+      difficulty: 'easy',
+      prepTimeMin: 10,
+      cookTimeMin: 40,
+      servings: 4,
+      ovenTemp: '200 °C',
+      ingredients: [
+        '1 kg kypsiä luumutomaatteja puolitettuna',
+        '1 keltasipuli lohkottuna',
+        '5 valkosipulinkynttä kuorittuna',
+        '3 rkl oliiviöljyä',
+        '1 tl suolaa',
+        '1/2 tl mustapippuria',
+        '5 dl kasvislientä',
+        '1 iso kourallinen tuoretta basilikaa',
+        '1 dl kermaa tai kookosmaitoa (valinnainen)'
+      ],
+      steps: [
+        'Kuumenna uuni 200 °C:seen. Asettele puolitetut tomaatit, sipulilohkot ja valkosipulinkynnet leivinpaperoidulle pellille.',
+        'Valuta päälle reilusti oliiviöljyä ja mausta suolalla sekä mustapippurilla. Paahda 30 min kunnes tomaatit saavat hieman väriä.',
+        'Siirrä paahdetut kasvikset ja kaikki pannun nesteet kattilaan. Kaada joukkoon kasvisliemi ja lisää tuore basilika.',
+        'Hauduta 8 min ja soseuta sauvasekoittimella täysin samettiseksi.',
+        'Pyöräytä halutessasi joukkoon kermaa, tarkista maku ja tarjoa lämpimien juustoleipien kanssa.'
+      ],
+      tags: ['kasvis', 'keitto', 'kotiruoka'],
+      notes: 'Säilyy erinomaisesti pakastimessa annosrasioissa jopa 3 kuukautta.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: false,
+      timesCooked: 1
+    },
+    {
+      id: 'sample_teriyaki_tofu',
+      title: 'Teriyaki-tofu-kasviskulho',
+      description: 'Rapeaa inkivääri-valkosipuliglaseerattua tofua riisin, parsakaalin ja seesaminsiementen kanssa.',
+      category: 'main',
+      difficulty: 'medium',
+      prepTimeMin: 15,
+      cookTimeMin: 20,
+      servings: 4,
+      ovenTemp: '',
+      ingredients: [
+        '400 g kiinteää tofua kuivattuna ja kuutioituna',
+        '2 rkl maissitärkkelystä',
+        '2 rkl rypsiöljyä',
+        '1 parsakaali kukintoina',
+        '2 porkkanaa ohuina viipaleina',
+        '4 rkl soijakastiketta',
+        '2 rkl hunajaa tai vaahterasiirappia',
+        '1 rkl riisiviinietikkaa',
+        '1 rkl raastettua tuoretta inkivääriä',
+        '2 valkosipulinkynttä hienonnettuna',
+        '1 tl seesamiöljyä',
+        '1 rkl paahdettuja seesaminsiemeniä'
+      ],
+      steps: [
+        'Sekoita kulhossa soijakastike, hunaja, riisiviinietikka, inkivääri, valkosipuli, seesamiöljy ja 3 rkl vettä kastikkeeksi.',
+        'Pyörittele kuivatut tofukuutiot maissitärkkelyksessä ja ripauksessa suolaa.',
+        'Kuumenna öljy pannulla ja paista tofua 8 min välillä käännellen rapeaksi joka puolelta. Nosta lautaselle.',
+        'Paista samalla pannulla parsakaalia ja porkkanaa 2 rkl veden kanssa 5 min kunnes kasvikset ovat kirkkaanvärisiä ja napakoita.',
+        'Palauta tofu pannulle ja kaada teriyakikastike joukkoon. Keitä 2 min kunnes kastike sakenee ja kiiltää. Tarjoa riisin ja seesaminsiementen kanssa.'
+      ],
+      tags: ['vegaani', 'aasia', 'arki'],
+      notes: 'Tofun voi halutessaan korvata broilerinfileesuikaleilla tai lohikuutioilla.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: false,
+      timesCooked: 0
+    },
+    {
+      id: 'sample_berry_crumble',
+      title: 'Lämmin marjakaurapaistos',
+      description: 'Mehukkaat marjat rapean, voilla ja kanelilla maustetun kauramurukuorrutteen alla.',
+      category: 'baking',
+      difficulty: 'easy',
+      prepTimeMin: 10,
+      cookTimeMin: 30,
+      servings: 6,
+      ovenTemp: '190 °C',
+      ingredients: [
+        '500 g marjoja (mustikoita, vadelmia tai puolukoita)',
+        '2 rkl sokeria',
+        '1 rkl perunajauhoja tai maissitärkkelystä',
+        '1 rkl sitruunamehua',
+        '2 dl kaurahiutaleita',
+        '1 dl vehnäjauhoja',
+        '1 dl fariinisokeria',
+        '1 tl kanelia',
+        '1 ripaus suolaa',
+        '100 g kylmää voita kuutioituna'
+      ],
+      steps: [
+        'Kuumenna uuni 190 °C:seen ja voitele keskikokoinen uunivuoka kevyesti.',
+        'Sekoita marjoihin sokeri, tärkkelys ja sitruunamehu. Levitä tasaisesti vuokaan.',
+        'Sekoita kulhossa kaurahiutaleet, jauhot, fariinisokeri, kaneli ja suola. Nypi kylmä voi sormin joukkoon murumaiseksi seokseksi.',
+        'Ripottele kauramuru tasaisesti marjojen päälle.',
+        'Paista 28 min kunnes pinta on rapea ja kullanruskea ja marjat kuplivat reunoilta. Anna jäähtyä 10 min ennen tarjoilua vaniljajäätelön kanssa.'
+      ],
+      tags: ['jälkiruoka', 'helppo', 'marjat'],
+      notes: 'Onnistuu suoraan pakastemarjoista — lisää vain noin 5 minuuttia paistoaikaa.',
+      source: 'SaffronNote Esimerkki',
+      imageDataUrl: '',
+      favorite: true,
+      timesCooked: 2
+    }
+  ];
+
+  function getSampleRecipes(lang) {
     const now = Date.now();
-    return SAMPLE_RECIPES.map((r, i) => Object.assign({}, r, {
+    const sourceList = lang === 'fi' ? SAMPLE_RECIPES_FI : SAMPLE_RECIPES_EN;
+    return sourceList.map((r, i) => Object.assign({}, r, {
       ingredients: r.ingredients.slice(),
       steps: r.steps.slice(),
       tags: r.tags.slice(),
+      isSample: true,
       lastCookedAt: r.timesCooked > 0 ? now - (i + 1) * 86400000 : null,
-      createdAt: now - (SAMPLE_RECIPES.length - i) * 3600000,
-      updatedAt: now - (SAMPLE_RECIPES.length - i) * 3600000
+      createdAt: now - (sourceList.length - i) * 3600000,
+      updatedAt: now - (sourceList.length - i) * 3600000
     }));
   }
 

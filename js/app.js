@@ -166,7 +166,7 @@
     } else {
       if (txt) txt.textContent = I18n.t('engineLocalShort');
       if (scanBadge) scanBadge.textContent = I18n.t('engineLocalShort');
-      if (pasteBadge) pasteBadge.textContent = 'Smart Local Parser';
+      if (pasteBadge) pasteBadge.textContent = I18n.t('localParserShort');
     }
   }
 
@@ -225,7 +225,7 @@
     state.groceries = groceries;
 
     if (!state.recipes.length && !Storage.hasSeededSamples()) {
-      const samples = RF.SampleData.getSampleRecipes();
+      const samples = RF.SampleData.getSampleRecipes(I18n.getLang());
       for (const s of samples) {
         await Storage.put('recipes', s);
       }
@@ -360,7 +360,7 @@
   async function deleteRecipe(id) {
     const r = state.recipes.find((x) => x.id === id);
     if (!r) return;
-    if (!global.confirm(`Delete "${r.title}"?`)) return;
+    if (!global.confirm(I18n.t('confirmDeleteRecipe', { title: r.title }))) return;
     await Storage.remove('recipes', id);
     state.recipes = state.recipes.filter((x) => x.id !== id);
     if (state.activeRecipeId === id) state.activeRecipeId = null;
@@ -473,7 +473,7 @@
       isCover: state.capturedPages.length === 0
     });
     renderCapturedPages();
-    showToast(`Captured page ${state.capturedPages.length}`);
+    showToast(I18n.t('toastCapturedPage', { n: state.capturedPages.length }));
   }
 
   async function handleFileImages(fileList) {
@@ -542,7 +542,7 @@
         : '';
 
       if (isAiActive()) {
-        setProgress(25, 'Sending image(s) to AI Vision...');
+        setProgress(25, I18n.t('ocrSendingAi'));
         const imageUrls = [];
         for (const p of state.capturedPages) {
           const canvas = await Ocr.preprocessImageToCanvas(p.dataUrl, {
@@ -553,7 +553,7 @@
           imageUrls.push(canvas.toDataURL('image/jpeg', 0.82));
         }
         const parsed = await AiScanner.extractRecipeFromImages(imageUrls, state.settings);
-        setProgress(100, 'Recipe extracted!');
+        setProgress(100, I18n.t('ocrDoneLabel'));
         parsed.imageDataUrl = coverCompressed;
         openEditorWithRecipe(parsed, null, '', coverPage.dataUrl);
       } else {
@@ -571,9 +571,9 @@
         openEditorWithRecipe(parsed, null, res.text, coverPage.dataUrl);
       }
       stopCamera();
-      showToast('Recipe extracted! Review and save below.', 'success');
+      showToast(I18n.t('toastExtracted'), 'success');
     } catch (err) {
-      showToast(err.message || 'Scan failed.', 'error');
+      showToast(err.message || I18n.t('toastScanFailed'), 'error');
     } finally {
       btn.disabled = false;
     }
@@ -582,7 +582,7 @@
   async function runPasteParse() {
     const raw = $('paste-recipe-textarea').value.trim();
     if (!raw) {
-      showToast('Paste some recipe text first.', 'error');
+      showToast(I18n.t('toastPasteFirst'), 'error');
       return;
     }
     const btn = $('btn-parse-pasted');
@@ -595,7 +595,7 @@
         parsed = Parser.parseRecipeText(raw, 'Pasted Text');
       }
       openEditorWithRecipe(parsed, null, raw, '');
-      showToast('Recipe parsed! Review and save below.', 'success');
+      showToast(I18n.t('toastParsed'), 'success');
     } catch (err) {
       const fallback = Parser.parseRecipeText(raw, 'Pasted Text');
       openEditorWithRecipe(fallback, null, raw, '');
@@ -631,7 +631,7 @@
     const img = $('editor-source-preview');
     if (rawOcrText || previewDataUrl) {
       drawer.classList.remove('hidden');
-      pre.textContent = rawOcrText || '(Extracted directly via AI Vision)';
+      pre.textContent = rawOcrText || I18n.t('ocrRawAiNote');
       if (previewDataUrl) {
         img.src = previewDataUrl;
         img.classList.remove('hidden');
@@ -731,6 +731,7 @@
       source: $('edit-source').value.trim() || 'Custom',
       imageDataUrl: state.editorCoverDataUrl || '',
       favorite: existing ? existing.favorite : false,
+      isSample: false,
       timesCooked: existing ? existing.timesCooked : 0,
       lastCookedAt: existing ? existing.lastCookedAt : null,
       createdAt: existing ? existing.createdAt : Date.now(),
@@ -785,14 +786,14 @@
           </div>
         </div>
         <div class="recipe-card-actions">
-          <button type="button" class="btn btn-secondary btn-sm btn-block" data-open-meal>Preview &amp; Save</button>
+          <button type="button" class="btn btn-secondary btn-sm btn-block" data-open-meal>${escapeHtml(I18n.t('previewAndSaveBtn'))}</button>
         </div>
       </article>
     `).join('');
   }
 
   async function runDiscoverSearch(query) {
-    setDiscoverStatus('Searching TheMealDB...');
+    setDiscoverStatus(I18n.t('searchingOnline'));
     document.querySelectorAll('[data-discover-cat]').forEach((c) => c.classList.remove('active'));
     try {
       const meals = await Discover.searchByName(query);
@@ -806,7 +807,9 @@
   }
 
   async function runDiscoverCategory(cat) {
-    setDiscoverStatus(`Loading ${cat} recipes...`);
+    const labelKey = `discCat${cat}`;
+    const catName = I18n.t(labelKey) !== labelKey ? I18n.t(labelKey) : cat;
+    setDiscoverStatus(I18n.t('loadingCategory', { cat: catName }));
     document.querySelectorAll('[data-discover-cat]').forEach((c) => {
       c.classList.toggle('active', c.getAttribute('data-discover-cat') === cat);
     });
@@ -875,7 +878,7 @@
       <div class="fridge-match-row">
         <div>
           <strong>${escapeHtml(m.recipe.title)}</strong>
-          <div class="muted-small">Matched: ${escapeHtml(m.matched.join(', '))}</div>
+          <div class="muted-small">${escapeHtml(I18n.t('fridgeMatchedLabel'))} ${escapeHtml(m.matched.join(', '))}</div>
         </div>
         <div class="inline-actions">
           <span class="match-pct-badge">${m.matchPct}%</span>
@@ -961,7 +964,7 @@
             <p class="cook-step-text">${escapeHtml(step)}</p>
             ${timers.length ? `
               <div class="step-timer-chips no-print">
-                ${timers.map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="Step ${i + 1} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`).join('')}
+                ${timers.map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="${escapeHtml(I18n.t('stepTimerPrefix', { n: i + 1 }))} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`).join('')}
               </div>
             ` : ''}
           </div>
@@ -991,7 +994,7 @@
       $('focus-step-text').textContent = stepText;
       const timers = Parser.extractTimersFromStep(stepText);
       $('focus-step-timers').innerHTML = timers
-        .map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="Step ${idx + 1} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`)
+        .map((tm) => `<button type="button" class="timer-chip" data-start-timer="${tm.seconds}" data-timer-label="${escapeHtml(I18n.t('stepTimerPrefix', { n: idx + 1 }))} (${escapeHtml(tm.label)})">⏱ ${escapeHtml(tm.label)}</button>`)
         .join('');
       $('btn-focus-prev').disabled = idx === 0;
       $('btn-focus-next').disabled = idx === r.steps.length - 1;
@@ -1052,7 +1055,7 @@
     });
     ensureTimerLoop();
     renderTimers();
-    showToast(`Timer started: ${label || formatClock(seconds)}`);
+    showToast(I18n.t('timerStartedToast', { label: label || formatClock(seconds) }));
   }
 
   function ensureTimerLoop() {
@@ -1088,14 +1091,14 @@
     const list = $('timers-list');
     if (!list) return;
     if (!state.timers.length) {
-      list.innerHTML = `<div class="muted-small">Tap any ⏱ chip in a step above or start a quick timer.</div>`;
+      list.innerHTML = `<div class="muted-small">${escapeHtml(I18n.t('timerHintEmpty'))}</div>`;
       return;
     }
     list.innerHTML = state.timers.map((t) => `
       <div class="timer-card ${t.finished ? 'finished' : ''}" data-timer-id="${escapeHtml(t.id)}">
         <div>
           <div class="timer-label">${escapeHtml(t.label)}</div>
-          <div class="timer-display">${t.finished ? 'DONE!' : formatClock(t.remainingSec)}</div>
+          <div class="timer-display">${t.finished ? escapeHtml(I18n.t('timerDoneLabel')) : formatClock(t.remainingSec)}</div>
         </div>
         <div class="inline-actions">
           ${!t.finished ? `<button type="button" class="btn btn-secondary btn-xs" data-timer-action="toggle">${escapeHtml(I18n.t(t.running ? 'pauseBtn' : 'resumeBtn'))}</button>` : ''}
@@ -1159,7 +1162,7 @@
 
     const groups = new Map();
     state.groceries.forEach((g) => {
-      const key = g.recipeTitle || 'General';
+      const key = g.recipeTitle || I18n.t('groceryGeneralGroup');
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(g);
     });
@@ -1173,8 +1176,47 @@
   }
 
   /* ==================== SETTINGS & CLOUD SYNC ==================== */
+  async function changeUiLanguage(lang) {
+    const valid = ['fi', 'en', 'sv'].includes(lang) ? lang : 'en';
+    state.settings = Storage.saveSettings({ uiLanguage: valid });
+    I18n.setLang(valid);
+
+    // Translate unedited starter recipes smoothly while preserving favorites & cooked counts
+    const localizedSamples = RF.SampleData.getSampleRecipes(valid);
+    const sampleById = new Map(localizedSamples.map((s) => [s.id, s]));
+    for (let i = 0; i < state.recipes.length; i++) {
+      const cur = state.recipes[i];
+      if (!cur.isSample) continue;
+      const loc = sampleById.get(cur.id);
+      if (!loc) continue;
+      const updated = Storage.normalizeRecipe(Object.assign({}, loc, {
+        favorite: cur.favorite,
+        timesCooked: cur.timesCooked,
+        lastCookedAt: cur.lastCookedAt,
+        imageDataUrl: cur.imageDataUrl || loc.imageDataUrl,
+        createdAt: cur.createdAt,
+        updatedAt: cur.updatedAt,
+        isSample: true
+      }));
+      state.recipes[i] = updated;
+      await Storage.put('recipes', updated);
+    }
+
+    const langSel = $('set-ui-lang');
+    if (langSel) langSel.value = valid;
+    applyTheme(state.settings.theme);
+    updateEngineUi();
+    updateBadges();
+    renderCategoryChips();
+    renderRecipes();
+    if (state.discoverMeals.length) renderDiscoverGrid(state.discoverMeals);
+    if (state.view === 'cook') renderCookView();
+    renderGroceries();
+  }
+
   function openSettingsModal() {
     const s = state.settings;
+    if ($('set-ui-lang')) $('set-ui-lang').value = s.uiLanguage || I18n.getLang();
     $('set-ai-provider').value = s.aiProvider || 'none';
     $('set-api-key').value = s.apiKey || '';
     $('set-ai-model').value = s.aiModel || 'gemini-2.5-flash';
@@ -1200,8 +1242,10 @@
     }
   }
 
-  function saveSettingsFromModal() {
+  async function saveSettingsFromModal() {
+    const chosenLang = $('set-ui-lang') ? $('set-ui-lang').value : state.settings.uiLanguage;
     state.settings = Storage.saveSettings({
+      uiLanguage: chosenLang,
       aiProvider: $('set-ai-provider').value,
       apiKey: $('set-api-key').value.trim(),
       aiModel: $('set-ai-model').value.trim(),
@@ -1209,6 +1253,9 @@
       ocrLanguage: $('set-ocr-lang').value,
       soundEnabled: $('set-sound-enabled').checked
     });
+    if (chosenLang !== I18n.getLang()) {
+      await changeUiLanguage(chosenLang);
+    }
     $('scan-ocr-lang').value = state.settings.ocrLanguage;
     updateEngineUi();
     closeModal('modal-settings');
@@ -1228,8 +1275,8 @@
     if (signedIn) {
       $('cloud-connected-user').textContent = cfg.username || 'GitHub User';
       $('cloud-last-synced').textContent = cfg.lastSyncedAt
-        ? `Last synced: ${new Date(cfg.lastSyncedAt).toLocaleString()}`
-        : 'Not synced yet';
+        ? I18n.t('cloudLastSynced', { time: new Date(cfg.lastSyncedAt).toLocaleString() })
+        : I18n.t('cloudNotSynced');
       const avatar = $('cloud-avatar-img');
       if (safeImageUrl(cfg.avatarUrl)) {
         avatar.src = cfg.avatarUrl;
@@ -1244,7 +1291,7 @@
       } else {
         link.classList.add('hidden');
       }
-      $('cloud-sync-stats').textContent = `${state.recipes.length} recipes • ${state.groceries.length} grocery items`;
+      $('cloud-sync-stats').textContent = I18n.t('cloudStats', { r: state.recipes.length, g: state.groceries.length });
     }
   }
 
@@ -1262,7 +1309,7 @@
     if (!shared) return;
     state.pendingSharedRecipe = shared;
     $('shared-recipe-banner-title').textContent = `${I18n.t('sharedRecipeFoundTitle')} "${shared.title}"`;
-    $('shared-recipe-banner-meta').textContent = `${shared.ingredients.length} ingredients • ${shared.steps.length} steps`;
+    $('shared-recipe-banner-meta').textContent = I18n.t('sharedMeta', { i: shared.ingredients.length, s: shared.steps.length });
     $('shared-recipe-banner').classList.remove('hidden');
   }
 
@@ -1315,29 +1362,13 @@
 
     // Language switch
     document.querySelectorAll('[data-ui-lang]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const lang = btn.getAttribute('data-ui-lang');
-        state.settings = Storage.saveSettings({ uiLanguage: lang });
-        I18n.setLang(lang);
-        applyTheme(state.settings.theme);
-        updateEngineUi();
-        updateBadges();
-        renderCategoryChips();
-        renderRecipes();
-        if (state.view === 'cook') renderCookView();
-      });
+      btn.addEventListener('click', () => changeUiLanguage(btn.getAttribute('data-ui-lang')));
     });
 
     $('mob-lang-btn').addEventListener('click', () => {
-      const order = ['en', 'fi', 'sv'];
+      const order = ['fi', 'en', 'sv'];
       const next = order[(order.indexOf(I18n.getLang()) + 1) % order.length];
-      state.settings = Storage.saveSettings({ uiLanguage: next });
-      I18n.setLang(next);
-      applyTheme(state.settings.theme);
-      updateEngineUi();
-      updateBadges();
-      renderCategoryChips();
-      renderRecipes();
+      changeUiLanguage(next);
     });
 
     // Theme toggle
@@ -1407,14 +1438,14 @@
     $('btn-empty-scan').addEventListener('click', () => { switchView('scan'); setScanMode('camera'); });
     $('btn-quick-add-manual').addEventListener('click', () => { switchView('scan'); setScanMode('manual'); });
     $('btn-load-samples').addEventListener('click', async () => {
-      const samples = RF.SampleData.getSampleRecipes();
+      const samples = RF.SampleData.getSampleRecipes(I18n.getLang());
       for (const s of samples) {
         await Storage.put('recipes', s);
       }
       state.recipes = await Storage.getAll('recipes');
       updateBadges();
       renderRecipes();
-      showToast('Starter recipes loaded!', 'success');
+      showToast(I18n.t('toastSamplesLoaded'), 'success');
     });
 
     $('recipe-search-input').addEventListener('input', (e) => {
@@ -1513,7 +1544,7 @@
       row.querySelector('input').focus();
     });
     $('btn-bulk-ingredients').addEventListener('click', () => {
-      const pasted = global.prompt('Paste ingredient lines (one per line):');
+      const pasted = global.prompt(I18n.t('promptBulkIngredients'));
       if (!pasted) return;
       const lines = pasted.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const current = Array.from(document.querySelectorAll('.dyn-ing-input')).map((i) => i.value.trim()).filter(Boolean);
@@ -1670,7 +1701,7 @@
     $('quick-timer-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const mins = Math.max(1, Math.min(240, parseInt($('quick-timer-min').value, 10) || 5));
-      startTimer(mins * 60, `${mins} min timer`);
+      startTimer(mins * 60, I18n.t('quickTimerLabel', { n: mins }));
     });
     $('timers-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-timer-action]');
@@ -1751,7 +1782,7 @@
     });
     $('btn-test-ai').addEventListener('click', async () => {
       const status = $('test-ai-status');
-      status.textContent = 'Testing...';
+      status.textContent = I18n.t('toastAiTesting');
       try {
         await AiScanner.testConnection({
           aiProvider: $('set-ai-provider').value,
@@ -1759,7 +1790,7 @@
           aiModel: $('set-ai-model').value.trim(),
           customBaseUrl: $('set-base-url').value.trim()
         });
-        status.textContent = '✓ Connected!';
+        status.textContent = I18n.t('toastAiConnected');
       } catch (err) {
         status.textContent = `✕ ${err.message}`;
       }
@@ -1789,7 +1820,7 @@
       e.target.value = '';
     });
     $('btn-clear-all-data').addEventListener('click', async () => {
-      if (!global.confirm('Delete ALL saved recipes and groceries?')) return;
+      if (!global.confirm(I18n.t('confirmClearAll'))) return;
       await Storage.clearAll();
       Storage.markSeededSamples();
       state.recipes = [];
@@ -1799,7 +1830,7 @@
       renderRecipes();
       renderGroceries();
       closeModal('modal-settings');
-      showToast('All local data deleted.');
+      showToast(I18n.t('toastAllDeleted'));
     });
 
     // Share modal actions
@@ -1826,7 +1857,7 @@
         await CloudSync.signIn($('cloud-token-input').value);
         await loadData();
         refreshCloudModal();
-        showToast('Synced with GitHub Gist!', 'success');
+        showToast(I18n.t('toastCloudSynced'), 'success');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
@@ -1839,7 +1870,7 @@
         await CloudSync.syncNow();
         await loadData();
         refreshCloudModal();
-        showToast('Cloud sync complete!', 'success');
+        showToast(I18n.t('toastCloudSynced'), 'success');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
@@ -1848,7 +1879,7 @@
     $('btn-cloud-signout').addEventListener('click', () => {
       CloudSync.signOut();
       refreshCloudModal();
-      showToast('Signed out of Cloud Sync.');
+      showToast(I18n.t('toastCloudSignedOut'));
     });
   }
 

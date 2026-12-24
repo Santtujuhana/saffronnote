@@ -70,8 +70,8 @@
           </div>
         </div>
         <div class="lang-switch" role="group" aria-label="UI Language">
-          <button type="button" class="lang-btn active" data-ui-lang="en">EN</button>
           <button type="button" class="lang-btn" data-ui-lang="fi">FI</button>
+          <button type="button" class="lang-btn active" data-ui-lang="en">EN</button>
           <button type="button" class="lang-btn" data-ui-lang="sv">SV</button>
         </div>
         <div class="sidebar-actions">
@@ -284,11 +284,11 @@
               <label class="inline-field">
                 <span data-i18n="ocrLangLabel">Scan language:</span>
                 <select id="scan-ocr-lang" class="input input-sm">
-                  <option value="eng+fin">English + Finnish</option>
-                  <option value="eng">English</option>
-                  <option value="fin">Finnish</option>
-                  <option value="swe">Swedish</option>
-                  <option value="eng+fin+swe">EN + FI + SV</option>
+                  <option value="eng+fin" data-i18n="ocrLangFiEn">Finnish + English</option>
+                  <option value="fin" data-i18n="ocrLangFi">Finnish</option>
+                  <option value="eng" data-i18n="ocrLangEn">English</option>
+                  <option value="swe" data-i18n="ocrLangSv">Swedish</option>
+                  <option value="eng+fin+swe" data-i18n="ocrLangAll">FI + EN + SV</option>
                 </select>
               </label>
             </div>
@@ -401,7 +401,7 @@
               </div>
               <div class="form-group">
                 <label for="edit-source" data-i18n="fieldSource">Source</label>
-                <input type="text" id="edit-source" class="input" placeholder="Scanned Photo / Cookbook" />
+                <input type="text" id="edit-source" class="input" placeholder="Scanned Photo / Cookbook" data-i18n-placeholder="sourcePlaceholder" />
               </div>
             </div>
 
@@ -461,12 +461,12 @@
             <button type="submit" class="btn btn-primary" data-i18n="discoverSearchBtn">Search</button>
           </form>
           <div class="chip-row" id="discover-category-chips">
-            <button type="button" class="chip" data-discover-cat="Chicken">Chicken</button>
-            <button type="button" class="chip" data-discover-cat="Pasta">Pasta</button>
-            <button type="button" class="chip" data-discover-cat="Seafood">Seafood</button>
-            <button type="button" class="chip" data-discover-cat="Vegetarian">Vegetarian</button>
-            <button type="button" class="chip" data-discover-cat="Breakfast">Breakfast</button>
-            <button type="button" class="chip" data-discover-cat="Dessert">Dessert</button>
+            <button type="button" class="chip" data-discover-cat="Chicken" data-i18n="discCatChicken">Chicken</button>
+            <button type="button" class="chip" data-discover-cat="Pasta" data-i18n="discCatPasta">Pasta</button>
+            <button type="button" class="chip" data-discover-cat="Seafood" data-i18n="discCatSeafood">Seafood</button>
+            <button type="button" class="chip" data-discover-cat="Vegetarian" data-i18n="discCatVegetarian">Vegetarian</button>
+            <button type="button" class="chip" data-discover-cat="Breakfast" data-i18n="discCatBreakfast">Breakfast</button>
+            <button type="button" class="chip" data-discover-cat="Dessert" data-i18n="discCatDessert">Dessert</button>
           </div>
         </div>
 
@@ -655,6 +655,17 @@
         <button type="button" class="icon-btn modal-close" data-close-modal="modal-settings" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
+        <div class="form-group">
+          <label for="set-ui-lang" data-i18n="uiLangLabel">Language</label>
+          <select id="set-ui-lang" class="input">
+            <option value="fi">Suomi (FI)</option>
+            <option value="en">English (EN)</option>
+            <option value="sv">Svenska (SV)</option>
+          </select>
+        </div>
+
+        <hr class="modal-divider" />
+
         <div class="info-banner" data-i18n="settingsAiIntro">Local OCR works free in your browser. For tricky handwriting or magazine photos, connect Gemini, OpenAI, or Ollama.</div>
 
         <div class="form-group">
@@ -692,11 +703,11 @@
         <div class="form-group">
           <label for="set-ocr-lang" data-i18n="ocrDefaultLangLabel">Default OCR Language</label>
           <select id="set-ocr-lang" class="input">
-            <option value="eng+fin">English + Finnish</option>
-            <option value="eng">English</option>
-            <option value="fin">Finnish</option>
-            <option value="swe">Swedish</option>
-            <option value="eng+fin+swe">EN + FI + SV</option>
+            <option value="eng+fin" data-i18n="ocrLangFiEn">Finnish + English</option>
+            <option value="fin" data-i18n="ocrLangFi">Finnish</option>
+            <option value="eng" data-i18n="ocrLangEn">English</option>
+            <option value="swe" data-i18n="ocrLangSv">Swedish</option>
+            <option value="eng+fin+swe" data-i18n="ocrLangAll">FI + EN + SV</option>
           </select>
         </div>
 
@@ -747,7 +758,7 @@
   <div class="modal-backdrop hidden" id="modal-discover-preview" role="dialog" aria-modal="true" aria-labelledby="discover-preview-title">
     <div class="modal modal-lg">
       <div class="modal-header">
-        <h2 id="discover-preview-title">Recipe Preview</h2>
+        <h2 id="discover-preview-title" data-i18n="discoverPreviewTitle">Recipe Preview</h2>
         <button type="button" class="icon-btn modal-close" data-close-modal="modal-discover-preview" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" id="discover-preview-body"></div>

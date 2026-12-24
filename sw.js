@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saffronnote-v2';
+const CACHE_NAME = 'saffronnote-v3';
 const APP_SHELL = [
   './',
   './index.html',
