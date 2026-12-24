@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#92400E"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#rfBg)"/>
+  <!-- Open cookbook base -->
+  <path d="M108 312 Q182 288 256 322 Q330 288 404 312 L404 388 Q330 364 256 398 Q182 364 108 388 Z" fill="#FEF3C7" opacity="0.96"/>
+  <path d="M256 322 L256 398" stroke="#D97706" stroke-width="10" stroke-linecap="round"/>
+  <!-- Chef hat silhouette -->
+  <path d="M174 268 C138 268 122 232 142 204 C156 184 180 182 194 186 C198 140 226 116 256 116 C286 116 314 140 318 186 C332 182 356 184 370 204 C390 232 374 268 338 268 Z" fill="#FFFFFF"/>
+  <rect x="178" y="256" width="156" height="34" rx="10" fill="#FFFFFF"/>
+  <path d="M190 273 L322 273" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>
+  <!-- Sparkle (scan/AI) -->
+  <path d="M402 108 L412 134 L438 144 L412 154 L402 180 L392 154 L366 144 L392 134 Z" fill="#FDE68A"/>
+  <circle cx="118" cy="144" r="10" fill="#FEF3C7" opacity="0.9"/>
+</svg>
