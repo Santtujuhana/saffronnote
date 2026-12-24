@@ -207,6 +207,15 @@ html, body {
   padding: 3px;
   border-radius: var(--radius-sm);
 }
+.lang-switch.compact {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 92px;
+}
+.lang-switch.compact .lang-btn {
+  padding: 4px 6px;
+  font-size: 0.72rem;
+}
 .lang-btn {
   border: none;
   background: transparent;
@@ -222,6 +231,23 @@ html, body {
 .sidebar-actions { display: flex; flex-direction: column; gap: 2px; }
 .sidebar-actions .btn { justify-content: flex-start; }
 
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 2px var(--surface);
+  flex-shrink: 0;
+}
+.sidebar-actions .sync-dot { margin-left: auto; }
+.icon-btn .sync-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+}
+
 /* Mobile Header & Bottom Nav */
 .mobile-header {
   display: none;
@@ -230,21 +256,20 @@ html, body {
   z-index: 40;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
-.mobile-header-actions { display: flex; align-items: center; gap: 6px; }
-.lang-cycle-btn {
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  border-radius: 8px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 5px 8px;
-  cursor: pointer;
+.brand-compact { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-compact .brand-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
 }
+.mobile-header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
 .mobile-nav {
   display: none;
@@ -395,6 +420,7 @@ html, body {
 .btn-danger-outline:hover { background: var(--danger-soft); }
 
 .icon-btn {
+  position: relative;
   border: none;
   background: transparent;
   color: var(--text-muted);

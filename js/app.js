@@ -65,7 +65,9 @@
     // Share & PWA
     pendingSharedRecipe: null,
     deferredInstallPrompt: null,
-    waitingSw: null
+    waitingSw: null,
+    cloudSyncTimer: null,
+    lastAutoSyncAt: 0
   };
 
   const $ = (id) => document.getElementById(id);
@@ -180,8 +182,49 @@
     const unchecked = state.groceries.filter((g) => !g.checked).length;
     const bg = $('badge-groceries');
     if (bg) bg.textContent = String(unchecked);
-    const mobLang = $('mob-lang-btn');
-    if (mobLang) mobLang.textContent = I18n.getLang().toUpperCase();
+  }
+
+  function updateCloudSyncUi() {
+    if (!CloudSync) return;
+    const cfg = CloudSync.getConfig();
+    const signedIn = CloudSync.isSignedIn();
+    const sideDot = $('sidebar-sync-dot');
+    const mobDot = $('mobile-sync-dot');
+    const sideLbl = $('sidebar-sync-label');
+    if (sideDot) sideDot.classList.toggle('hidden', !signedIn);
+    if (mobDot) mobDot.classList.toggle('hidden', !signedIn);
+    if (sideLbl) {
+      sideLbl.textContent = signedIn && cfg && cfg.username ? `@${cfg.username}` : I18n.t('cloudSyncBtn');
+    }
+  }
+
+  async function runCloudSync(opts) {
+    const quiet = Boolean(opts && opts.quiet);
+    if (!CloudSync || !CloudSync.isSignedIn()) return null;
+    try {
+      const res = await CloudSync.syncNow();
+      await loadData();
+      updateCloudSyncUi();
+      if (!quiet) {
+        refreshCloudModal();
+        showToast(I18n.t('toastCloudSynced'), 'success');
+      }
+      state.lastAutoSyncAt = Date.now();
+      return res;
+    } catch (err) {
+      updateCloudSyncUi();
+      if (!quiet) throw err;
+      return null;
+    }
+  }
+
+  function scheduleCloudSync(delayMs) {
+    if (!CloudSync || !CloudSync.isSignedIn()) return;
+    if (state.cloudSyncTimer) clearTimeout(state.cloudSyncTimer);
+    state.cloudSyncTimer = setTimeout(() => {
+      state.cloudSyncTimer = null;
+      runCloudSync({ quiet: true });
+    }, typeof delayMs === 'number' ? delayMs : 2500);
   }
 
   function switchView(viewName) {
@@ -362,6 +405,7 @@
     r.favorite = !r.favorite;
     r.updatedAt = Date.now();
     await Storage.put('recipes', r);
+    scheduleCloudSync();
     renderRecipes();
     if (state.activeRecipeId === id) {
       const btn = $('btn-cook-fav');
@@ -382,6 +426,7 @@
     updateBadges();
     renderRecipes();
     showToast(I18n.t('toastDeletedRecipe'));
+    scheduleCloudSync();
   }
 
   /* ==================== VIEW 2: SCAN & ADD ==================== */
@@ -900,6 +945,7 @@
     renderCapturedPages();
     updateBadges();
     showToast(I18n.t('toastSavedRecipe', { title: record.title }), 'success');
+    scheduleCloudSync();
     openCookMode(record.id);
   }
 
@@ -1007,6 +1053,7 @@
     updateBadges();
     closeModal('modal-discover-preview');
     showToast(I18n.t('toastSavedRecipe', { title: saved.title }), 'success');
+    scheduleCloudSync();
   }
 
   function runFridgeMatch(event) {
@@ -1295,6 +1342,7 @@
     }
     updateBadges();
     showToast(I18n.t('toastAddedGroceries', { n: added }), 'success');
+    scheduleCloudSync();
   }
 
   /* ==================== VIEW 5: GROCERIES ==================== */
@@ -1351,6 +1399,7 @@
     applyTheme(state.settings.theme);
     updateEngineUi();
     updateBadges();
+    updateCloudSyncUi();
     renderCategoryChips();
     renderRecipes();
     if (state.discoverMeals.length) renderDiscoverGrid(state.discoverMeals);
@@ -1504,15 +1553,9 @@
       btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
     });
 
-    // Language switch
+    // Language switch (desktop sidebar & compact mobile header both use [data-ui-lang])
     document.querySelectorAll('[data-ui-lang]').forEach((btn) => {
       btn.addEventListener('click', () => changeUiLanguage(btn.getAttribute('data-ui-lang')));
-    });
-
-    $('mob-lang-btn').addEventListener('click', () => {
-      const order = ['fi', 'en', 'sv'];
-      const next = order[(order.indexOf(I18n.getLang()) + 1) % order.length];
-      changeUiLanguage(next);
     });
 
     // Theme toggle
@@ -1528,7 +1571,9 @@
     $('btn-open-settings').addEventListener('click', openSettingsModal);
     $('mob-settings-btn').addEventListener('click', openSettingsModal);
     $('sidebar-engine-pill').addEventListener('click', openSettingsModal);
-    $('btn-open-cloud').addEventListener('click', () => { refreshCloudModal(); openModal('modal-cloud-sync'); });
+    const openCloud = () => { refreshCloudModal(); openModal('modal-cloud-sync'); };
+    $('btn-open-cloud').addEventListener('click', openCloud);
+    if ($('mob-cloud-btn')) $('mob-cloud-btn').addEventListener('click', openCloud);
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
@@ -1832,6 +1877,7 @@
       await Storage.put('recipes', r);
       renderCookView();
       showToast(I18n.t('toastMarkedCooked', { title: r.title }), 'success');
+      scheduleCloudSync();
     });
 
     $('btn-scale-down').addEventListener('click', () => {
@@ -1956,6 +2002,7 @@
       $('add-grocery-input').value = '';
       updateBadges();
       renderGroceries();
+      scheduleCloudSync();
     });
     $('chk-group-groceries').addEventListener('change', renderGroceries);
     $('groceries-list-wrap').addEventListener('click', async (e) => {
@@ -1967,9 +2014,11 @@
       if (e.target.closest('[data-gro-delete]')) {
         await Storage.remove('groceries', id);
         state.groceries = state.groceries.filter((g) => g.id !== id);
+        scheduleCloudSync();
       } else if (e.target.closest('[data-gro-toggle]') || e.target.closest('label')) {
         item.checked = !item.checked;
         await Storage.put('groceries', item);
+        scheduleCloudSync();
       }
       updateBadges();
       renderGroceries();
@@ -1980,6 +2029,7 @@
       state.groceries = state.groceries.filter((g) => !g.checked);
       updateBadges();
       renderGroceries();
+      if (toRemove.length) scheduleCloudSync();
     });
     $('btn-copy-groceries').addEventListener('click', async () => {
       const txt = state.groceries.map((g) => `${g.checked ? '[x]' : '[ ]'} ${g.text}`).join('\n');
@@ -2031,6 +2081,7 @@
         const res = await Storage.importBackup(text);
         await loadData();
         showToast(I18n.t('toastBackupImported', { r: res.importedRecipes, g: res.importedGroceries }), 'success');
+        scheduleCloudSync();
       } catch (err) {
         showToast(err.message || 'Import failed', 'error');
       }
@@ -2066,36 +2117,63 @@
     });
 
     // Cloud Sync actions
-    $('btn-cloud-signin').addEventListener('click', async () => {
+    if ($('btn-toggle-cloud-token')) {
+      $('btn-toggle-cloud-token').addEventListener('click', (e) => {
+        const inp = $('cloud-token-input');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        e.currentTarget.textContent = I18n.t(show ? 'hideBtn' : 'showBtn');
+      });
+    }
+    $('btn-cloud-signin').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       const errEl = $('cloud-sync-error');
       errEl.classList.add('hidden');
+      btn.disabled = true;
       try {
         await CloudSync.signIn($('cloud-token-input').value);
+        $('cloud-token-input').value = '';
         await loadData();
+        updateCloudSyncUi();
         refreshCloudModal();
         showToast(I18n.t('toastCloudSynced'), 'success');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
       }
     });
-    $('btn-cloud-sync-now').addEventListener('click', async () => {
+    $('btn-cloud-sync-now').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       const errEl = $('cloud-signed-in-error');
       errEl.classList.add('hidden');
+      btn.disabled = true;
       try {
-        await CloudSync.syncNow();
-        await loadData();
-        refreshCloudModal();
-        showToast(I18n.t('toastCloudSynced'), 'success');
+        await runCloudSync({ quiet: false });
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
       }
     });
     $('btn-cloud-signout').addEventListener('click', () => {
       CloudSync.signOut();
+      updateCloudSyncUi();
       refreshCloudModal();
       showToast(I18n.t('toastCloudSignedOut'));
+    });
+
+    // Auto-sync when returning online or refocusing tab (throttled to 30s)
+    const maybeAutoSync = () => {
+      if (!CloudSync.isSignedIn()) return;
+      if (Date.now() - state.lastAutoSyncAt < 30000) return;
+      runCloudSync({ quiet: true });
+    };
+    global.addEventListener('online', maybeAutoSync);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') maybeAutoSync();
     });
   }
 
@@ -2105,10 +2183,14 @@
     applyTheme(state.settings.theme || 'light');
     $('scan-ocr-lang').value = state.settings.ocrLanguage || 'eng+fin';
     updateEngineUi();
+    updateCloudSyncUi();
     bindEvents();
     setupPwa();
     await loadData();
     await checkIncomingShareLink();
+    if (CloudSync.isSignedIn()) {
+      runCloudSync({ quiet: true });
+    }
   }
 
   if (document.readyState === 'loading') {

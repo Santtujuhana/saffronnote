@@ -7,6 +7,7 @@
   const DB_VERSION = 1;
   const STORES = ['recipes', 'groceries'];
   const SETTINGS_KEY = 'recipeforge_settings';
+  const TOMBSTONES_KEY = 'recipeforge_sync_tombstones';
   const FALLBACK_PREFIX = 'recipeforge_store_';
 
   const DEFAULT_SETTINGS = {
@@ -102,7 +103,45 @@
     });
   }
 
-  async function put(storeName, record) {
+  function getTombstones() {
+    try {
+      const raw = global.localStorage.getItem(TOMBSTONES_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        recipes: (parsed && typeof parsed.recipes === 'object' && parsed.recipes) ? parsed.recipes : {},
+        groceries: (parsed && typeof parsed.groceries === 'object' && parsed.groceries) ? parsed.groceries : {}
+      };
+    } catch (_err) {
+      return { recipes: {}, groceries: {} };
+    }
+  }
+
+  function saveTombstones(obj) {
+    try {
+      global.localStorage.setItem(TOMBSTONES_KEY, JSON.stringify({
+        recipes: (obj && typeof obj.recipes === 'object' && obj.recipes) ? obj.recipes : {},
+        groceries: (obj && typeof obj.groceries === 'object' && obj.groceries) ? obj.groceries : {}
+      }));
+    } catch (_err) {}
+  }
+
+  function recordTombstone(storeName, id) {
+    if (!id || !STORES.includes(storeName)) return;
+    const tombs = getTombstones();
+    tombs[storeName][id] = Date.now();
+    saveTombstones(tombs);
+  }
+
+  function clearTombstone(storeName, id) {
+    if (!id || !STORES.includes(storeName)) return;
+    const tombs = getTombstones();
+    if (tombs[storeName][id]) {
+      delete tombs[storeName][id];
+      saveTombstones(tombs);
+    }
+  }
+
+  async function put(storeName, record, opts) {
     const item = Object.assign({ id: uid(storeName.slice(0, 3)) }, record);
     const db = await openDb();
     if (!db || useLocalFallback) {
@@ -111,12 +150,16 @@
       if (idx >= 0) items[idx] = item;
       else items.push(item);
       writeFallback(storeName, items);
+      if (!opts || !opts.skipTombstone) clearTombstone(storeName, item.id);
       return item;
     }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
       const req = tx.objectStore(storeName).put(item);
-      req.onsuccess = () => resolve(item);
+      req.onsuccess = () => {
+        if (!opts || !opts.skipTombstone) clearTombstone(storeName, item.id);
+        resolve(item);
+      };
       req.onerror = () => reject(req.error);
     });
   }
@@ -126,14 +169,34 @@
     if (!db || useLocalFallback) {
       const items = readFallback(storeName).filter((x) => x.id !== id);
       writeFallback(storeName, items);
+      recordTombstone(storeName, id);
       return true;
     }
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
       const req = tx.objectStore(storeName).delete(id);
-      req.onsuccess = () => resolve(true);
+      req.onsuccess = () => {
+        recordTombstone(storeName, id);
+        resolve(true);
+      };
       req.onerror = () => reject(req.error);
     });
+  }
+
+  async function replaceFromSyncSnapshot(snapshot) {
+    const snap = snapshot && typeof snapshot === 'object' ? snapshot : {};
+    await Promise.all([clearStore('recipes'), clearStore('groceries')]);
+    const recipes = Array.isArray(snap.recipes) ? snap.recipes : [];
+    const groceries = Array.isArray(snap.groceries) ? snap.groceries : [];
+    for (const r of recipes) {
+      if (r && r.id) await put('recipes', normalizeRecipe(r), { skipTombstone: true });
+    }
+    for (const g of groceries) {
+      if (g && g.id) await put('groceries', g, { skipTombstone: true });
+    }
+    if (snap.tombstones) {
+      saveTombstones(snap.tombstones);
+    }
   }
 
   async function clearStore(storeName) {
@@ -328,6 +391,9 @@
     clearStore,
     getSettings,
     saveSettings,
+    getTombstones,
+    saveTombstones,
+    replaceFromSyncSnapshot,
     normalizeRecipe,
     compressImageDataUrl,
     exportBackup,

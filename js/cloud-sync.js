@@ -5,6 +5,9 @@
   const SYNC_KEY = 'recipeforge_cloud_sync';
   const GIST_FILENAME = 'saffronnote-sync.json';
   const API_ROOT = 'https://api.github.com';
+  const TOMBSTONE_TTL_MS = 90 * 24 * 3600 * 1000;
+
+  let inFlightPromise = null;
 
   function getConfig() {
     try {
@@ -20,11 +23,12 @@
       if (!cfg) global.localStorage.removeItem(SYNC_KEY);
       else global.localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
     } catch (_err) {}
+    return cfg;
   }
 
   function isSignedIn() {
     const cfg = getConfig();
-    return Boolean(cfg && cfg.token);
+    return Boolean(cfg && cfg.token && cfg.username);
   }
 
   async function ghRequest(path, token, options) {
@@ -57,20 +61,65 @@
     return res.json();
   }
 
-  function mergeByTimestamp(localList, remoteList, tsField) {
-    const map = new Map();
-    const field = tsField || 'updatedAt';
-    (remoteList || []).forEach((item) => {
-      if (item && item.id) map.set(item.id, item);
+  function recordTimestamp(item, tsField) {
+    return Number(item && (item[tsField] || item.updatedAt || item.createdAt)) || 0;
+  }
+
+  function mergeTombstoneBuckets(localTombs, remoteTombs) {
+    const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+    const out = { recipes: {}, groceries: {} };
+    ['recipes', 'groceries'].forEach((bucket) => {
+      const a = (localTombs && typeof localTombs[bucket] === 'object' && localTombs[bucket]) || {};
+      const b = (remoteTombs && typeof remoteTombs[bucket] === 'object' && remoteTombs[bucket]) || {};
+      new Set([...Object.keys(a), ...Object.keys(b)]).forEach((id) => {
+        const ts = Math.max(Number(a[id]) || 0, Number(b[id]) || 0);
+        if (ts > cutoff) out[bucket][id] = ts;
+      });
     });
-    (localList || []).forEach((item) => {
+    return out;
+  }
+
+  function mergeCollection(localList, remoteList, tsField, tombMap) {
+    const byId = new Map();
+    const tombs = tombMap || {};
+
+    const consider = (item) => {
       if (!item || !item.id) return;
-      const existing = map.get(item.id);
-      if (!existing || (Number(item[field]) || 0) >= (Number(existing[field]) || 0)) {
-        map.set(item.id, item);
+      const ts = recordTimestamp(item, tsField);
+      const deletedAt = Number(tombs[item.id]) || 0;
+      if (deletedAt > 0 && deletedAt >= ts) return;
+
+      const prev = byId.get(item.id);
+      if (!prev || ts >= recordTimestamp(prev, tsField)) {
+        byId.set(item.id, item);
       }
-    });
-    return Array.from(map.values());
+    };
+
+    (Array.isArray(remoteList) ? remoteList : []).forEach(consider);
+    (Array.isArray(localList) ? localList : []).forEach(consider);
+    return Array.from(byId.values());
+  }
+
+  async function readGistPayload(gist, token) {
+    const fileObj = gist && gist.files && gist.files[GIST_FILENAME];
+    if (!fileObj) return null;
+
+    let rawContent = fileObj.content || '';
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(fileObj.raw_url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        cache: 'no-store'
+      });
+      if (rawRes.ok) {
+        rawContent = await rawRes.text();
+      }
+    }
+    if (!rawContent) return null;
+    try {
+      return JSON.parse(rawContent);
+    } catch (_err) {
+      return null;
+    }
   }
 
   async function findOrCreateGist(token, existingGistId, payload) {
@@ -104,71 +153,42 @@
     });
   }
 
-  async function signIn(token) {
-    const cleanToken = String(token || '').trim();
-    if (!cleanToken) throw new Error('Please paste your GitHub token.');
-    const user = await ghRequest('/user', cleanToken);
-    const cfg = {
-      token: cleanToken,
-      username: user.login || 'GitHub User',
-      avatarUrl: user.avatar_url || '',
-      gistId: null,
-      gistUrl: '',
-      lastSyncedAt: null
-    };
-    saveConfig(cfg);
-    return syncNow();
-  }
-
-  function signOut() {
-    saveConfig(null);
-  }
-
-  async function syncNow() {
-    const cfg = getConfig();
-    if (!cfg || !cfg.token) throw new Error('Not signed in to GitHub Cloud Sync.');
-
+  async function runSyncCycle(cfg) {
     const [localRecipes, localGroceries] = await Promise.all([
       RecipeForge.Storage.getAll('recipes'),
       RecipeForge.Storage.getAll('groceries')
     ]);
+    const localTombs = RecipeForge.Storage.getTombstones();
 
     const initialPayload = {
       app: 'SaffronNote',
-      version: 1,
+      version: 2,
       updatedAt: Date.now(),
       recipes: localRecipes,
-      groceries: localGroceries
+      groceries: localGroceries,
+      tombstones: localTombs
     };
 
     const gist = await findOrCreateGist(cfg.token, cfg.gistId, initialPayload);
-    let remoteData = { recipes: [], groceries: [] };
-    const fileObj = gist.files && gist.files[GIST_FILENAME];
-    if (fileObj && fileObj.content) {
-      try {
-        remoteData = JSON.parse(fileObj.content);
-      } catch (_err) {}
-    }
+    const remoteData = (await readGistPayload(gist, cfg.token)) || {};
 
-    const mergedRecipes = mergeByTimestamp(localRecipes, remoteData.recipes, 'updatedAt');
-    const mergedGroceries = mergeByTimestamp(localGroceries, remoteData.groceries, 'createdAt');
-
-    for (const r of mergedRecipes) {
-      await RecipeForge.Storage.put('recipes', RecipeForge.Storage.normalizeRecipe(r));
-    }
-    for (const g of mergedGroceries) {
-      await RecipeForge.Storage.put('groceries', g);
-    }
+    const mergedTombs = mergeTombstoneBuckets(localTombs, remoteData.tombstones);
+    const mergedRecipes = mergeCollection(localRecipes, remoteData.recipes, 'updatedAt', mergedTombs.recipes)
+      .map((r) => RecipeForge.Storage.normalizeRecipe(r));
+    const mergedGroceries = mergeCollection(localGroceries, remoteData.groceries, 'createdAt', mergedTombs.groceries);
 
     const nextPayload = {
       app: 'SaffronNote',
-      version: 1,
+      version: 2,
       updatedAt: Date.now(),
       recipes: mergedRecipes,
-      groceries: mergedGroceries
+      groceries: mergedGroceries,
+      tombstones: mergedTombs
     };
 
-    await ghRequest(`/gists/${gist.id}`, cfg.token, {
+    await RecipeForge.Storage.replaceFromSyncSnapshot(nextPayload);
+
+    const updatedGist = await ghRequest(`/gists/${gist.id}`, cfg.token, {
       method: 'PATCH',
       body: JSON.stringify({
         files: {
@@ -179,18 +199,59 @@
       })
     });
 
-    const updatedCfg = Object.assign({}, cfg, {
+    const updatedCfg = saveConfig(Object.assign({}, cfg, {
       gistId: gist.id,
-      gistUrl: gist.html_url || '',
-      lastSyncedAt: Date.now()
-    });
-    saveConfig(updatedCfg);
+      gistUrl: (updatedGist && updatedGist.html_url) || gist.html_url || '',
+      lastSyncedAt: Date.now(),
+      lastError: ''
+    }));
 
     return {
       config: updatedCfg,
       recipeCount: mergedRecipes.length,
       groceryCount: mergedGroceries.length
     };
+  }
+
+  async function syncNow() {
+    if (inFlightPromise) return inFlightPromise;
+    const cfg = getConfig();
+    if (!cfg || !cfg.token) throw new Error('Not signed in to GitHub Cloud Sync.');
+
+    inFlightPromise = (async () => {
+      try {
+        return await runSyncCycle(cfg);
+      } catch (err) {
+        saveConfig(Object.assign({}, cfg, {
+          lastError: err && err.message ? err.message : 'Sync failed.'
+        }));
+        throw err;
+      } finally {
+        inFlightPromise = null;
+      }
+    })();
+
+    return inFlightPromise;
+  }
+
+  async function signIn(token) {
+    const cleanToken = String(token || '').trim();
+    if (!cleanToken) throw new Error('Please paste your GitHub token.');
+    const user = await ghRequest('/user', cleanToken);
+    saveConfig({
+      token: cleanToken,
+      username: user.login || 'GitHub User',
+      avatarUrl: user.avatar_url || '',
+      gistId: '',
+      gistUrl: '',
+      lastSyncedAt: null,
+      lastError: ''
+    });
+    return syncNow();
+  }
+
+  function signOut() {
+    saveConfig(null);
   }
 
   RecipeForge.CloudSync = {
