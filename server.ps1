@@ -43,7 +43,7 @@ if (-not $listener) {
 }
 
 $url = "http://localhost:$boundPort/"
-Write-Host "RecipeForge is running at $url" -ForegroundColor Green
+Write-Host "SaffronNote is running at $url" -ForegroundColor Green
 Write-Host "Press Ctrl+C to stop the server." -ForegroundColor Gray
 
 if (-not $NoBrowser) {

@@ -1,6 +1,6 @@
 {
-  "name": "RecipeForge — Recipe Book & Scanner",
-  "short_name": "RecipeForge",
+  "name": "SaffronNote — Recipe Book & Scanner",
+  "short_name": "SaffronNote",
   "description": "Search your recipes, scan new ones with your camera, discover meals online, scale servings, and cook with timers.",
   "start_url": "./",
   "scope": "./",

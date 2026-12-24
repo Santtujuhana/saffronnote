@@ -36,7 +36,7 @@
       ],
       tags: ['nordic', 'fish', 'comfort', 'gluten-free'],
       notes: 'Tastes even better the next day after the dill and allspice infuse overnight. A squeeze of lemon right before serving brightens the broth.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: true,
       timesCooked: 3
@@ -77,7 +77,7 @@
       ],
       tags: ['finnish', 'baking', 'sweet', 'fika'],
       notes: 'Use freshly ground cardamom seeds instead of pre-ground powder for authentic bakery aroma.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: true,
       timesCooked: 2
@@ -112,7 +112,7 @@
       ],
       tags: ['weeknight', 'quick', 'vegetarian'],
       notes: 'Add pan-seared shrimp, roasted cherry tomatoes, or wilted baby spinach to turn it into a fuller dinner.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: false,
       timesCooked: 1
@@ -148,7 +148,7 @@
       ],
       tags: ['dinner', 'sheet-pan', 'gluten-free'],
       notes: 'For extra crisp skin, broil for the final 2 minutes while watching closely.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: false,
       timesCooked: 0
@@ -182,7 +182,7 @@
       ],
       tags: ['healthy', 'quick', 'breakfast', 'vegetarian'],
       notes: 'Add a handful of blueberries or dark chocolate chips right after pouring each pancake.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: false,
       timesCooked: 4
@@ -217,7 +217,7 @@
       ],
       tags: ['vegetarian', 'comfort', 'make-ahead'],
       notes: 'Freezes beautifully in individual portions for up to 3 months.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: false,
       timesCooked: 1
@@ -255,7 +255,7 @@
       ],
       tags: ['vegan', 'asian', 'weeknight'],
       notes: 'Swap tofu for sliced chicken breast or salmon bites if preferred.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: false,
       timesCooked: 0
@@ -291,7 +291,7 @@
       ],
       tags: ['dessert', 'easy', 'berries'],
       notes: 'Works straight from frozen berries — just add 5 extra minutes to the baking time.',
-      source: 'RecipeForge Starter',
+      source: 'SaffronNote Starter',
       imageDataUrl: '',
       favorite: true,
       timesCooked: 2

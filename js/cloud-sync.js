@@ -3,7 +3,7 @@
 
   const RecipeForge = (global.RecipeForge = global.RecipeForge || {});
   const SYNC_KEY = 'recipeforge_cloud_sync';
-  const GIST_FILENAME = 'recipeforge-sync.json';
+  const GIST_FILENAME = 'saffronnote-sync.json';
   const API_ROOT = 'https://api.github.com';
 
   function getConfig() {
@@ -93,7 +93,7 @@
     return ghRequest('/gists', token, {
       method: 'POST',
       body: JSON.stringify({
-        description: 'RecipeForge Private Cloud Sync',
+        description: 'SaffronNote Private Cloud Sync',
         public: false,
         files: {
           [GIST_FILENAME]: {
@@ -134,7 +134,7 @@
     ]);
 
     const initialPayload = {
-      app: 'RecipeForge',
+      app: 'SaffronNote',
       version: 1,
       updatedAt: Date.now(),
       recipes: localRecipes,
@@ -161,7 +161,7 @@
     }
 
     const nextPayload = {
-      app: 'RecipeForge',
+      app: 'SaffronNote',
       version: 1,
       updatedAt: Date.now(),
       recipes: mergedRecipes,

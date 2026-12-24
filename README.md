@@ -1,10 +1,10 @@
-# RecipeForge — Recipe Book & Camera Scanner
+# SaffronNote — Recipe Book & Camera Scanner
 
-RecipeForge is a fast, private, installable mobile-first **recipe book and camera scanner PWA** built with zero dependencies (vanilla HTML/CSS/JS). Search your saved recipes, scan printed cookbooks or handwritten notes with your camera, discover new meals online, scale servings, run kitchen timers in Cook Mode, and manage your grocery list — all stored locally in your browser.
+SaffronNote is a fast, private, installable mobile-first **recipe book and camera scanner PWA** built with zero dependencies (vanilla HTML/CSS/JS). Search your saved recipes, scan printed cookbooks or handwritten notes with your camera, discover new meals online, scale servings, run kitchen timers in Cook Mode, and manage your grocery list — all stored locally in your browser.
 
 ## Run Locally on Windows
 
-1. Double-click `Start-RecipeForge.bat` (starts a local server via `server.ps1` at `http://localhost:8765/`).
+1. Double-click `Start-SaffronNote.bat` (starts a local server via `server.ps1` at `http://localhost:8765/`).
 2. Or run in PowerShell:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\server.ps1
@@ -12,7 +12,7 @@ RecipeForge is a fast, private, installable mobile-first **recipe book and camer
 
 ## Install on Your Phone (PWA)
 
-**Live URL:** https://santtujuhana.github.io/recipeforge/
+**Live URL:** https://santtujuhana.github.io/saffronnote/
 
 When served over HTTPS (e.g. GitHub Pages) or `localhost`:
 - **iPhone / iPad (Safari):** Tap **Share** → **Add to Home Screen**.

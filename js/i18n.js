@@ -25,15 +25,15 @@
       aiSettings: 'AI & Settings',
       cloudSyncBtn: 'Cloud Sync',
 
-      installTitle: 'Install RecipeForge on your device',
+      installTitle: 'Install SaffronNote on your device',
       installText: 'Add to your Home Screen for quick camera scanning and offline cooking.',
       installIosText: 'On iPhone/iPad: tap Share in Safari, then choose "Add to Home Screen".',
       installApp: 'Install App',
       updateAvailableTitle: 'New update available',
-      updateAvailableText: 'Tap to load the latest version of RecipeForge. Your saved recipes stay safe.',
+      updateAvailableText: 'Tap to load the latest version of SaffronNote. Your saved recipes stay safe.',
       updateNowBtn: 'Update Now',
 
-      welcomeTitle: 'Welcome to RecipeForge — 3 Quick Steps',
+      welcomeTitle: 'Welcome to SaffronNote — 3 Quick Steps',
       welcomeDismissBtn: 'Got it',
       welcomeStep1: '1. Search your saved recipes or tap Discover to find new meals.',
       welcomeStep2: '2. Use Scan & Add to photograph cookbook pages or handwritten notes.',
@@ -218,7 +218,7 @@
       saveSettingsBtn: 'Save Settings',
 
       shareModalTitle: 'Share Recipe',
-      shareLinkHint: 'Anyone with this link can view and save this recipe into their own RecipeForge.',
+      shareLinkHint: 'Anyone with this link can view and save this recipe into their own SaffronNote.',
       copyLinkBtn: 'Copy Share Link',
       copyTextBtn: 'Copy Plain Text',
       sharedRecipeFoundTitle: 'Shared recipe received!',
@@ -270,7 +270,7 @@
       aiSettings: 'Tekoäly & Asetukset',
       cloudSyncBtn: 'Pilvisynkronointi',
 
-      installTitle: 'Asenna RecipeForge laitteellesi',
+      installTitle: 'Asenna SaffronNote laitteellesi',
       installText: 'Lisää kotinäytölle nopeaa kameraskannausta ja offline-käyttöä varten.',
       installIosText: 'iPhone/iPad: napauta Jaa-painiketta Safarissa ja valitse "Lisää Koti-valikkoon".',
       installApp: 'Asenna sovellus',
@@ -278,7 +278,7 @@
       updateAvailableText: 'Päivitä uusimpaan versioon. Tallennetut reseptit säilyvät turvassa.',
       updateNowBtn: 'Päivitä nyt',
 
-      welcomeTitle: 'Tervetuloa RecipeForgeen — 3 helppoa vaihetta',
+      welcomeTitle: 'Tervetuloa SaffronNoteen — 3 helppoa vaihetta',
       welcomeDismissBtn: 'Selvä',
       welcomeStep1: '1. Hae reseptejäsi tai etsi uusia Löydä-välilehdeltä.',
       welcomeStep2: '2. Skannaa keittokirjan sivuja tai muistiinpanoja kameralla.',
@@ -515,7 +515,7 @@
       aiSettings: 'AI & Inställningar',
       cloudSyncBtn: 'Molnsynk',
 
-      installTitle: 'Installera RecipeForge',
+      installTitle: 'Installera SaffronNote',
       installText: 'Lägg till på hemskärmen för snabb skanning och offlineanvändning.',
       installIosText: 'iPhone/iPad: tryck Dela i Safari och välj "Lägg till på hemskärmen".',
       installApp: 'Installera app',
@@ -523,7 +523,7 @@
       updateAvailableText: 'Tryck för att ladda senaste versionen. Dina recept är säkra.',
       updateNowBtn: 'Uppdatera nu',
 
-      welcomeTitle: 'Välkommen till RecipeForge — 3 enkla steg',
+      welcomeTitle: 'Välkommen till SaffronNote — 3 enkla steg',
       welcomeDismissBtn: 'Uppfattat',
       welcomeStep1: '1. Sök bland dina recept eller hitta nya under Upptäck.',
       welcomeStep2: '2. Skanna kokbokssidor eller anteckningar med kameran.',

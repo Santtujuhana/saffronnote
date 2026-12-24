@@ -260,7 +260,7 @@
   async function exportBackup() {
     const [recipes, groceries] = await Promise.all([getAll('recipes'), getAll('groceries')]);
     return {
-      app: 'RecipeForge',
+      app: 'SaffronNote',
       version: 1,
       exportedAt: new Date().toISOString(),
       recipes,
@@ -271,8 +271,8 @@
 
   async function importBackup(jsonText) {
     const data = JSON.parse(jsonText);
-    if (!data || (data.app !== 'RecipeForge' && !Array.isArray(data.recipes))) {
-      throw new Error('This file is not a valid RecipeForge backup.');
+    if (!data || (data.app !== 'SaffronNote' && data.app !== 'RecipeForge' && !Array.isArray(data.recipes))) {
+      throw new Error('This file is not a valid SaffronNote backup.');
     }
     let importedRecipes = 0;
     let importedGroceries = 0;
